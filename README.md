@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# APU Terminal
+
+3-panel coaching terminal for the APU team — real-time positions, takes, discussion, and research.
+
+Built with Next.js 15, Tailwind CSS, TypeScript.
+
+## Structure
+
+```
+┌──────────────────┬──────────────────────┬──────────────────┐
+│ Left Sidebar     │ Center Panel         │ Right Sidebar    │
+│                  │                      │                  │
+│ · Coaches        │ Home → Alpha Feed +  │ · Watchlist      │
+│ · Core Portfolio │        Position Board│ · Social Mentions│
+│ · Recent Takes   │ Social → Global Chat │ · Market Views   │
+│ · Report Bug     │ Alpha → Filtered     │                  │
+│                  │         Takes Feed   │                  │
+│                  │ Research → Articles   │                  │
+│                  │ Positions → Manage   │                  │
+│                  │ Report → Screenshot+ │                  │
+│                  │         Annotations  │                  │
+└──────────────────┴──────────────────────┴──────────────────┘
+```
+
+## Pages
+
+| Route | Description |
+|---|---|
+| `/` | Home — Alpha feed + open positions table |
+| `/social` | Global chat with rooms |
+| `/alpha` | Filtered takes feed (search, type filtering) |
+| `/research` | Articles from Skool + member contributions |
+| `/positions` | Manage active positions, view P&L |
+| `/report` | Screenshot + annotation bug tracking |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
 # or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+next dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Coaches
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- solge
+- DeFi Mo
+- Joni
+- James
+- Keegan
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js 15 (App Router)
+- Tailwind CSS
+- TypeScript
+- lucide-react (icons)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+MIT
