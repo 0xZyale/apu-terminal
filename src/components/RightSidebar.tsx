@@ -2,9 +2,9 @@
 
 import { watchlist, focusCoins } from '@/lib/data'
 import { formatPrice, formatChange, getChangeColor } from '@/lib/utils'
-import { searchPrice } from '@/lib/prices'
+import { searchPrice, fetchLivePrices } from '@/lib/prices'
 import { useState, useEffect, useCallback } from 'react'
-import { Search, TrendingUp, TrendingDown, Minus, Plus, X, MessageSquare, ExternalLink, Loader2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react'
+import { Search, TrendingUp, TrendingDown, Minus, Plus, X, MessageSquare, ExternalLink, Loader2, ChevronDown, ChevronUp, GripVertical, RefreshCw, Pencil } from 'lucide-react'
 import Link from 'next/link'
 import type { WatchlistItem } from '@/lib/types'
 
@@ -29,6 +29,8 @@ export default function RightSidebar() {
   const [searchResults, setSearchResults] = useState<{ ticker: string; name: string; price: number; change24h: number; source: string; contractAddress?: string }[]>([])
   const [searching, setSearching] = useState(false)
   const [showRecent, setShowRecent] = useState(true)
+  const [editing, setEditing] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
 
   // Debounced search when adding
   useEffect(() => {
@@ -56,6 +58,23 @@ export default function RightSidebar() {
   const handleRemove = useCallback((ticker: string) => {
     setUserWatchlist(prev => prev.filter(w => w.ticker !== ticker))
   }, [])
+
+  const handleRefreshPrices = useCallback(async () => {
+    setRefreshing(true)
+    try {
+      const tickers = userWatchlist.map(w => w.ticker)
+      const live = await fetchLivePrices(tickers)
+      setUserWatchlist(prev => prev.map(w => {
+        const l = live[w.ticker.toUpperCase()]
+        return l && l.price > 0
+          ? { ...w, price: l.price, change24h: l.change24h, marketCap: l.marketCap || w.marketCap }
+          : w
+      }))
+    } catch {
+      /* ignore */
+    }
+    setRefreshing(false)
+  }, [userWatchlist])
 
   const handleAddFromSearch = useCallback((result: { ticker: string; name: string; price: number; change24h: number }) => {
     const exists = userWatchlist.find(w => w.ticker.toUpperCase() === result.ticker.toUpperCase())
@@ -154,13 +173,29 @@ export default function RightSidebar() {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
             Watchlist <span className="text-[10px] font-normal">({userWatchlist.length})</span>
           </h3>
-          <button
-            onClick={() => setShowAddForm(!showAddForm)}
-            className="text-[#64748b] hover:text-green-500 p-1 rounded hover:bg-[#16161f] transition-colors"
-            title="Add coin"
-          >
-            <Plus size={14} />
-          </button>
+          <div className="flex items-center gap-0.5">
+            <button
+              onClick={handleRefreshPrices}
+              className="text-[#64748b] hover:text-indigo-400 p-1 rounded hover:bg-[#16161f] transition-colors"
+              title="Refresh live prices (Binance / CoinGecko)"
+            >
+              <RefreshCw size={12} className={refreshing ? 'animate-spin text-indigo-400' : ''} />
+            </button>
+            <button
+              onClick={() => setEditing(!editing)}
+              className={`p-1 rounded transition-colors ${editing ? 'text-indigo-400 bg-indigo-600/20' : 'text-[#64748b] hover:text-[#e2e8f0] hover:bg-[#16161f]'}`}
+              title={editing ? 'Done editing' : 'Edit watchlist'}
+            >
+              <Pencil size={12} />
+            </button>
+            <button
+              onClick={() => setShowAddForm(!showAddForm)}
+              className="text-[#64748b] hover:text-green-500 p-1 rounded hover:bg-[#16161f] transition-colors"
+              title="Add coin"
+            >
+              <Plus size={14} />
+            </button>
+          </div>
         </div>
 
         {/* Add coin form - always accessible */}
@@ -227,7 +262,7 @@ export default function RightSidebar() {
             )}
 
             <p className="text-[10px] text-[#4a4a5a] mt-1">
-              Fetched from CoinGecko + DexScreener. Enter name, ticker, or contract address.
+              Live prices from Binance, CoinGecko &amp; DexScreener. Enter name, ticker, or contract address.
             </p>
           </div>
         )}
@@ -272,7 +307,7 @@ export default function RightSidebar() {
                     </div>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleRemove(item.ticker) }}
-                      className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-opacity ml-1 p-0.5 rounded hover:bg-red-500/10"
+                      className={`${editing ? 'opacity-100' : 'opacity-0 pointer-events-none'} text-red-500 hover:text-red-400 transition-opacity ml-1 p-0.5 rounded hover:bg-red-500/10`}
                       title="Remove from watchlist"
                     >
                       <X size={10} />

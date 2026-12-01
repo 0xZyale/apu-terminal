@@ -29,6 +29,7 @@ export interface Take {
   priceAtTake?: number      // Price when the take was given
   pnlSince?: number          // P&L % since the take
   currentPrice?: number      // Current price for P&L calculation
+  tags?: string[]            // Coach-created tags, e.g. perps, trading, low caps, security
 }
 
 export interface PriceSnapshot {
