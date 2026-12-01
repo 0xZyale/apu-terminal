@@ -8,6 +8,7 @@ const navItems = [
   { label: 'Home', href: '/' },
   { label: 'Social', href: '/social' },
   { label: 'Alpha', href: '/alpha' },
+  { label: 'Lessons', href: '/lessons' },
   { label: 'Research', href: '/research' },
 ]
 
@@ -54,10 +55,13 @@ export default function TopNav() {
         </button>
         <Link
           href="/report"
-          className="p-1.5 rounded-md hover:bg-[#16161f] text-[#64748b] hover:text-yellow-500 relative"
-          title="Report a bug"
+          className="p-1.5 rounded-md hover:bg-[#16161f] text-[#64748b] hover:text-yellow-500 relative group"
+          title="Report a bug (⌘⇧S)"
         >
           <Bug size={16} />
+          <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 bg-[#1e1e1e] text-[10px] text-[#64748b] px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 whitespace-nowrap transition-opacity pointer-events-none">
+            ⌘⇧S
+          </span>
         </Link>
         <div className="flex items-center gap-1.5 pl-2 border-l border-[#1e1e2a]">
           <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold">SO</div>

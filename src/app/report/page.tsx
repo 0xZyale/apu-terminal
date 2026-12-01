@@ -18,6 +18,14 @@ export default function ReportPage() {
 
   // Load persisted bugs on mount
   useEffect(() => {
+    // Check for screenshot from keyboard shortcut
+    const savedScreenshot = sessionStorage.getItem('apu-screenshot')
+    if (savedScreenshot) {
+      setScreenshot(savedScreenshot)
+      sessionStorage.removeItem('apu-screenshot')
+      setShowForm(true)
+    }
+
     fetch('/api/bugs')
       .then(res => res.json())
       .then(persistedBugs => {

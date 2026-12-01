@@ -26,6 +26,28 @@ export interface Take {
   replies: number
   bullish?: boolean
   bearish?: boolean
+  priceAtTake?: number      // Price when the take was given
+  pnlSince?: number          // P&L % since the take
+  currentPrice?: number      // Current price for P&L calculation
+}
+
+export interface PriceSnapshot {
+  ticker: string
+  price: number
+  timestamp: number
+  source?: string
+}
+
+export interface Lesson {
+  id: string
+  title: string
+  description: string
+  content: string
+  source: 'skool' | 'terminal'
+  date: string
+  readTime: string
+  tags: string[]
+  author?: string
 }
 
 export interface ChatMessage {

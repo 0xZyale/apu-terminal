@@ -1,9 +1,10 @@
 'use client'
 
-import { watchlist, focusCoins, positions, coaches } from '@/lib/data'
-import { formatPrice, formatChange, getChangeColor, formatUSD } from '@/lib/utils'
-import { useState } from 'react'
-import { Edit3, Search, TrendingUp, TrendingDown, Minus, Plus, X, MessageSquare, ExternalLink, Trash2 } from 'lucide-react'
+import { watchlist, focusCoins } from '@/lib/data'
+import { formatPrice, formatChange, getChangeColor } from '@/lib/utils'
+import { searchPrice } from '@/lib/prices'
+import { useState, useEffect, useCallback } from 'react'
+import { Search, TrendingUp, TrendingDown, Minus, Plus, X, MessageSquare, ExternalLink, Loader2, ChevronDown, ChevronUp, GripVertical } from 'lucide-react'
 import Link from 'next/link'
 import type { WatchlistItem } from '@/lib/types'
 
@@ -22,35 +23,74 @@ const sentimentColors = {
 export default function RightSidebar() {
   const [search, setSearch] = useState('')
   const [hoveredTicker, setHoveredTicker] = useState<string | null>(null)
-  const [editing, setEditing] = useState(false)
-  const [userWatchlist, setUserWatchlist] = useState<WatchlistItem[]>(watchlist)
   const [showAddForm, setShowAddForm] = useState(false)
-  const [newTicker, setNewTicker] = useState('')
-  const [newName, setNewName] = useState('')
-  const [newPrice, setNewPrice] = useState('')
+  const [userWatchlist, setUserWatchlist] = useState<WatchlistItem[]>(watchlist)
+  const [addQuery, setAddQuery] = useState('')
+  const [searchResults, setSearchResults] = useState<{ ticker: string; name: string; price: number; change24h: number; source: string; contractAddress?: string }[]>([])
+  const [searching, setSearching] = useState(false)
+  const [showRecent, setShowRecent] = useState(true)
+
+  // Debounced search when adding
+  useEffect(() => {
+    if (!addQuery.trim() || addQuery.length < 1) {
+      setSearchResults([])
+      return
+    }
+    const timer = setTimeout(async () => {
+      setSearching(true)
+      try {
+        const results = await searchPrice(addQuery.trim())
+        setSearchResults(results)
+      } catch {
+        setSearchResults([])
+      }
+      setSearching(false)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [addQuery])
 
   const filtered = search
     ? userWatchlist.filter(w => w.ticker.toLowerCase().includes(search.toLowerCase()) || w.name.toLowerCase().includes(search.toLowerCase()))
     : userWatchlist
 
-  const handleRemove = (ticker: string) => {
+  const handleRemove = useCallback((ticker: string) => {
     setUserWatchlist(prev => prev.filter(w => w.ticker !== ticker))
-  }
+  }, [])
 
-  const handleAdd = () => {
-    if (!newTicker.trim()) return
-    const exists = userWatchlist.find(w => w.ticker.toUpperCase() === newTicker.trim().toUpperCase())
+  const handleAddFromSearch = useCallback((result: { ticker: string; name: string; price: number; change24h: number }) => {
+    const exists = userWatchlist.find(w => w.ticker.toUpperCase() === result.ticker.toUpperCase())
+    if (exists) return
+    const newItem: WatchlistItem = {
+      ticker: result.ticker.toUpperCase(),
+      name: result.name,
+      price: result.price,
+      change24h: result.change24h || 0,
+      mentionCount: 0,
+      latestNote: 'Added by user',
+      marketCapRank: 999,
+      marketCap: '--',
+      sentiments: [],
+    }
+    setUserWatchlist(prev => [...prev, newItem])
+    setShowAddForm(false)
+    setAddQuery('')
+    setSearchResults([])
+  }, [userWatchlist])
+
+  const handleManualAdd = useCallback(() => {
+    if (!addQuery.trim()) return
+    const ticker = addQuery.trim().toUpperCase()
+    const exists = userWatchlist.find(w => w.ticker.toUpperCase() === ticker)
     if (exists) {
       setShowAddForm(false)
-      setNewTicker('')
-      setNewName('')
-      setNewPrice('')
+      setAddQuery('')
+      setSearchResults([])
       return
     }
     const newItem: WatchlistItem = {
-      ticker: newTicker.trim().toUpperCase(),
-      name: newName.trim() || newTicker.trim().toUpperCase(),
-      price: parseFloat(newPrice) || 0,
+      ticker,
+      name: ticker,
+      price: 0,
       change24h: 0,
       mentionCount: 0,
       latestNote: 'Added by user',
@@ -60,45 +100,52 @@ export default function RightSidebar() {
     }
     setUserWatchlist(prev => [...prev, newItem])
     setShowAddForm(false)
-    setNewTicker('')
-    setNewName('')
-    setNewPrice('')
-  }
+    setAddQuery('')
+    setSearchResults([])
+  }, [addQuery, userWatchlist])
 
   return (
     <div className="w-[300px] min-w-[300px] h-[calc(100vh-48px)] border-l border-[#1e1e2a] flex flex-col bg-[#0a0a0f] overflow-y-auto">
       {/* Recent Takes */}
       <div className="p-3 border-b border-[#1e1e2a]">
         <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">Recent Takes</h3>
+          <button onClick={() => setShowRecent(!showRecent)} className="flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#64748b] hover:text-[#e2e8f0]">
+            Recent Takes
+            {showRecent ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+          </button>
           <Link href="/alpha" className="text-[#6366f1] text-xs hover:text-indigo-400 flex items-center gap-1">
             <TrendingUp size={12} /> View all
           </Link>
         </div>
-        <div className="space-y-1.5">
-          {focusCoins.slice(0, 4).map(coin => {
-            const actionColors: Record<string, string> = {
-              accumulate: 'text-green-500',
-              hold: 'text-yellow-500',
-              trim: 'text-orange-500',
-              sell: 'text-red-500',
-            }
-            return (
-              <div key={coin.ticker} className="text-xs px-2 py-1.5 rounded hover:bg-[#16161f] cursor-pointer">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1">
-                    <span className="font-medium text-[#e2e8f0]">${coin.ticker}</span>
-                    <span className={`text-[10px] font-medium ${actionColors[coin.action]}`}>
-                      {coin.action}
-                    </span>
+        {showRecent && (
+          <div className="space-y-1.5">
+            {focusCoins.slice(0, 4).map(coin => {
+              const actionColors: Record<string, string> = {
+                accumulate: 'text-green-500',
+                hold: 'text-yellow-500',
+                trim: 'text-orange-500',
+                sell: 'text-red-500',
+              }
+              return (
+                <div key={coin.ticker} className="flex items-center gap-1 text-xs px-2 py-1.5 rounded hover:bg-[#16161f] cursor-pointer group">
+                  <GripVertical size={10} className="text-[#2a2a3a] opacity-0 group-hover:opacity-100 shrink-0 transition-opacity" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1">
+                        <span className="font-medium text-[#e2e8f0]">${coin.ticker}</span>
+                        <span className={`text-[10px] font-medium ${actionColors[coin.action]}`}>
+                          {coin.action}
+                        </span>
+                      </div>
+                      <span className="text-[#64748b]">{coin.allocation}%</span>
+                    </div>
+                    <p className="text-[10px] text-[#4a4a5a] mt-0.5 truncate">{coin.reasoning}</p>
                   </div>
-                  <span className="text-[#64748b]">{coin.allocation}%</span>
                 </div>
-                <p className="text-[10px] text-[#4a4a5a] mt-0.5 truncate">{coin.reasoning}</p>
-              </div>
-            )
-          })}
-        </div>
+              )
+            })}
+          </div>
+        )}
       </div>
 
       {/* Watchlist */}
@@ -107,66 +154,80 @@ export default function RightSidebar() {
           <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">
             Watchlist <span className="text-[10px] font-normal">({userWatchlist.length})</span>
           </h3>
-          <div className="flex items-center gap-1">
-            {editing && (
-              <button
-                onClick={() => setShowAddForm(!showAddForm)}
-                className="text-[#64748b] hover:text-green-500 mr-1"
-                title="Add coin"
-              >
-                <Plus size={14} />
-              </button>
-            )}
-            <button
-              onClick={() => setEditing(!editing)}
-              className={`${editing ? 'text-indigo-400' : 'text-[#64748b] hover:text-[#e2e8f0]'}`}
-              title={editing ? 'Done editing' : 'Edit watchlist'}
-            >
-              {editing ? <span className="text-xs font-medium">Done</span> : <Edit3 size={14} />}
-            </button>
-          </div>
+          <button
+            onClick={() => setShowAddForm(!showAddForm)}
+            className="text-[#64748b] hover:text-green-500 p-1 rounded hover:bg-[#16161f] transition-colors"
+            title="Add coin"
+          >
+            <Plus size={14} />
+          </button>
         </div>
 
-        {/* Add coin form */}
-        {showAddForm && editing && (
+        {/* Add coin form - always accessible */}
+        {showAddForm && (
           <div className="mb-2 p-2 rounded bg-[#111118] border border-[#1e1e2a]">
-            <input
-              type="text"
-              placeholder="Ticker (e.g. BTC)"
-              value={newTicker}
-              onChange={e => setNewTicker(e.target.value)}
-              className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded px-2 py-1 text-xs text-[#e2e8f0] placeholder-[#4a4a5a] focus:outline-none focus:border-indigo-500 mb-1"
-            />
-            <input
-              type="text"
-              placeholder="Full name (optional)"
-              value={newName}
-              onChange={e => setNewName(e.target.value)}
-              className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded px-2 py-1 text-xs text-[#e2e8f0] placeholder-[#4a4a5a] focus:outline-none focus:border-indigo-500 mb-1"
-            />
-            <input
-              type="text"
-              placeholder="Price (optional)"
-              value={newPrice}
-              onChange={e => setNewPrice(e.target.value)}
-              className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded px-2 py-1 text-xs text-[#e2e8f0] placeholder-[#4a4a5a] focus:outline-none focus:border-indigo-500 mb-1"
-            />
-            <div className="flex gap-1">
-              <button
-                onClick={handleAdd}
-                className="flex-1 bg-indigo-600 hover:bg-indigo-500 text-white text-xs py-1 rounded transition-colors"
-              >
-                Add
-              </button>
-              <button
-                onClick={() => setShowAddForm(false)}
-                className="text-xs text-[#64748b] hover:text-[#e2e8f0] py-1 px-2"
-              >
-                Cancel
+            <div className="flex items-center gap-1 mb-1">
+              <div className="relative flex-1">
+                <Search size={10} className="absolute left-2 top-1/2 -translate-y-1/2 text-[#4a4a5a]" />
+                <input
+                  type="text"
+                  placeholder="Search name, ticker, or contract..."
+                  value={addQuery}
+                  onChange={e => setAddQuery(e.target.value)}
+                  className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded pl-6 pr-2 py-1 text-xs text-[#e2e8f0] placeholder-[#4a4a5a] focus:outline-none focus:border-indigo-500"
+                  autoFocus
+                />
+                {searching && <Loader2 size={10} className="absolute right-2 top-1/2 -translate-y-1/2 text-indigo-400 animate-spin" />}
+              </div>
+              <button onClick={() => { setShowAddForm(false); setAddQuery(''); setSearchResults([]) }} className="text-[#64748b] hover:text-[#e2e8f0]">
+                <X size={12} />
               </button>
             </div>
+
+            {/* Search results */}
+            {searchResults.length > 0 && (
+              <div className="space-y-0.5 mb-1 max-h-[200px] overflow-y-auto">
+                {searchResults.map((r, i) => (
+                  <button
+                    key={`${r.ticker}-${i}`}
+                    onClick={() => handleAddFromSearch(r)}
+                    className="w-full flex items-center justify-between px-2 py-1 rounded hover:bg-[#16161f] transition-colors text-xs"
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <Plus size={10} className="text-green-500 shrink-0" />
+                      <span className="font-medium text-[#e2e8f0]">${r.ticker}</span>
+                      <span className="text-[#64748b] truncate">{r.name}</span>
+                      {r.contractAddress && (
+                        <span className="text-[10px] text-[#4a4a5a] font-mono truncate max-w-[80px]">
+                          {r.contractAddress.slice(0, 8)}...
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-right shrink-0">
+                      <div className="text-[#e2e8f0]">${formatPrice(r.price)}</div>
+                      <div className={`text-[10px] ${r.change24h >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                        {formatChange(r.change24h)}
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {searchResults.length === 0 && addQuery.trim() && !searching && (
+              <div className="text-center py-2">
+                <p className="text-[10px] text-[#64748b]">No results from CoinGecko or DexScreener</p>
+                <button
+                  onClick={handleManualAdd}
+                  className="text-xs text-indigo-400 hover:text-indigo-300 mt-1"
+                >
+                  Add &ldquo;{addQuery.trim().toUpperCase()}&rdquo; manually
+                </button>
+              </div>
+            )}
+
             <p className="text-[10px] text-[#4a4a5a] mt-1">
-              Enter ticker manually. Auto-fetch from CoinGecko/CMC coming soon.
+              Fetched from CoinGecko + DexScreener. Enter name, ticker, or contract address.
             </p>
           </div>
         )}
@@ -176,7 +237,7 @@ export default function RightSidebar() {
           <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#4a4a5a]" />
           <input
             type="text"
-            placeholder="Filter ticker..."
+            placeholder="Filter watchlist..."
             value={search}
             onChange={e => setSearch(e.target.value)}
             className="w-full bg-[#111118] border border-[#1e1e2a] rounded-md pl-7 pr-2 py-1 text-xs text-[#e2e8f0] placeholder-[#4a4a5a] focus:outline-none focus:border-indigo-500"
@@ -185,7 +246,6 @@ export default function RightSidebar() {
 
         <div className="space-y-0.5 relative">
           {filtered.map(item => {
-            const hasSentiments = item.sentiments.length > 0
             return (
               <div
                 key={item.ticker}
@@ -202,20 +262,21 @@ export default function RightSidebar() {
                         <span className="text-[10px] text-[#64748b] ml-1">{item.mentionCount}</span>
                       )}
                     </div>
-                    {editing && (
-                      <button
-                        onClick={(e) => { e.stopPropagation(); handleRemove(item.ticker) }}
-                        className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-opacity ml-auto"
-                      >
-                        <X size={10} />
-                      </button>
-                    )}
                   </div>
-                  <div className="text-right shrink-0">
-                    <div className="text-[#e2e8f0]">${formatPrice(item.price)}</div>
-                    <div className={`text-[10px] ${getChangeColor(item.change24h)}`}>
-                      {formatChange(item.change24h)}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <div className="text-right">
+                      <div className="text-[#e2e8f0]">${formatPrice(item.price)}</div>
+                      <div className={`text-[10px] ${getChangeColor(item.change24h)}`}>
+                        {formatChange(item.change24h)}
+                      </div>
                     </div>
+                    <button
+                      onClick={(e) => { e.stopPropagation(); handleRemove(item.ticker) }}
+                      className="opacity-0 group-hover:opacity-100 text-red-500 hover:text-red-400 transition-opacity ml-1 p-0.5 rounded hover:bg-red-500/10"
+                      title="Remove from watchlist"
+                    >
+                      <X size={10} />
+                    </button>
                   </div>
                 </div>
 
@@ -228,6 +289,13 @@ export default function RightSidebar() {
                       <span className="text-sm font-medium">${item.ticker}</span>
                       <span className="text-[10px] text-[#64748b]">{item.name}</span>
                     </div>
+                    {item.price > 0 && (
+                      <div className="flex items-center gap-3 mb-2 text-xs">
+                        <span>${formatPrice(item.price)}</span>
+                        <span className={getChangeColor(item.change24h)}>{formatChange(item.change24h)}</span>
+                        {item.marketCap !== '--' && <span className="text-[#64748b]">{item.marketCap}</span>}
+                      </div>
+                    )}
                     <div className="text-[10px] text-[#4a4a5a] mb-2">{item.latestNote}</div>
                     {item.sentiments.length > 0 ? (
                       <div className="space-y-1.5">
@@ -249,13 +317,7 @@ export default function RightSidebar() {
                     ) : (
                       <div className="space-y-2">
                         <p className="text-xs text-[#64748b]">No coach sentiment yet</p>
-                        <button
-                          onClick={() => {
-                            setHoveredTicker(null)
-                            // Will open coach request UI
-                          }}
-                          className="flex items-center gap-1 text-xs bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 px-2 py-1 rounded transition-colors w-full justify-center"
-                        >
+                        <button className="flex items-center gap-1 text-xs bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 px-2 py-1 rounded transition-colors w-full justify-center">
                           <MessageSquare size={10} />
                           Request take from coaches
                         </button>

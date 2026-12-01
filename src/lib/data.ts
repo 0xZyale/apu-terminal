@@ -1,6 +1,6 @@
 // Data types and mock data for APU Terminal
 
-import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus } from './types'
+import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus, Lesson } from './types'
 
 // ─── Mock Coaches ───────────────────────────────────────
 
@@ -74,14 +74,14 @@ export const positions: Position[] = [
 // ─── Mock Takes (Alpha Feed) ────────────────────────────
 
 export const takes: Take[] = [
-  { id: "t1", coach: "solge", text: "VVV Black Friday signups hit records — burn rate accelerating. Holding through drawdown.", ticker: "VVV", type: "alpha", timestamp: Date.now() - 3600000, votes: 8, replies: 3, bullish: true },
-  { id: "t2", coach: "DeFi Mo", text: "HYPE/SOL pair trade looking juicy — dispersion widening as capital concentrates in top 8-10 projects.", ticker: "HYPE", type: "research", timestamp: Date.now() - 7200000, votes: 5, replies: 2, bullish: true },
-  { id: "t3", coach: "Joni", text: "ZEC quietly grinding up. Only real privacy play left. If quantum fears hit, this flies.", ticker: "ZEC", type: "pitch", timestamp: Date.now() - 14400000, votes: 3, replies: 1, bullish: true },
-  { id: "t4", coach: "Keegan", text: "NBIS under $80 for $120 target. Nasdaq-100 line at $97 — retention there would be massive.", ticker: "NBIS", type: "position", timestamp: Date.now() - 28800000, votes: 12, replies: 5, bullish: true },
-  { id: "t5", coach: "DeFi Mo", text: "BTC holding $58k — not inspiring but not collapsing. Waiting for a trigger.", ticker: "BTC", type: "research", timestamp: Date.now() - 43200000, votes: 2, replies: 4 },
-  { id: "t6", coach: "solge", text: "Google vs Ant pair trade -10.7% since posted. Still like the thesis: ANT's SaaS move hits software names.", ticker: "GOOGL", type: "pitch", timestamp: Date.now() - 60000000, votes: 6, replies: 2, bearish: true },
-  { id: "t7", coach: "Joni", text: "Semis down 40% in 5 months. 2000 crash took 7 months to fall that far. Not catching this knife.", ticker: "NVDA", type: "research", timestamp: Date.now() - 86400000, votes: 4, replies: 1, bearish: true },
-  { id: "t8", coach: "Keegan", text: "GOOGL at $290 is a steal. AI infra narrative is overblown — search cash cow still prints.", ticker: "GOOGL", type: "pitch", timestamp: Date.now() - 86400000 * 2, votes: 9, replies: 3, bullish: true },
+  { id: "t1", coach: "solge", text: "VVV Black Friday signups hit records — burn rate accelerating. Holding through drawdown.", ticker: "VVV", type: "alpha", timestamp: Date.now() - 3600000, votes: 8, replies: 3, bullish: true, priceAtTake: 25.70, currentPrice: 23.65, pnlSince: -8.0 },
+  { id: "t2", coach: "DeFi Mo", text: "HYPE/SOL pair trade looking juicy — dispersion widening as capital concentrates in top 8-10 projects.", ticker: "HYPE", type: "research", timestamp: Date.now() - 7200000, votes: 5, replies: 2, bullish: true, priceAtTake: 63.80, currentPrice: 64.38, pnlSince: 0.9 },
+  { id: "t3", coach: "Joni", text: "ZEC quietly grinding up. Only real privacy play left. If quantum fears hit, this flies.", ticker: "ZEC", type: "pitch", timestamp: Date.now() - 14400000, votes: 3, replies: 1, bullish: true, priceAtTake: 745.00, currentPrice: 769.61, pnlSince: 3.3 },
+  { id: "t4", coach: "Keegan", text: "NBIS under $80 for $120 target. Nasdaq-100 line at $97 — retention there would be massive.", ticker: "NBIS", type: "position", timestamp: Date.now() - 28800000, votes: 12, replies: 5, bullish: true, priceAtTake: 88.20, currentPrice: 94.50, pnlSince: 7.1 },
+  { id: "t5", coach: "DeFi Mo", text: "BTC holding $58k — not inspiring but not collapsing. Waiting for a trigger.", ticker: "BTC", type: "research", timestamp: Date.now() - 43200000, votes: 2, replies: 4, priceAtTake: 59200, currentPrice: 58702, pnlSince: -0.8 },
+  { id: "t6", coach: "solge", text: "Google vs Ant pair trade -10.7% since posted. Still like the thesis: ANT's SaaS move hits software names.", ticker: "GOOGL", type: "pitch", timestamp: Date.now() - 60000000, votes: 6, replies: 2, bearish: true, priceAtTake: 305.00, currentPrice: 289.65, pnlSince: 5.3 },
+  { id: "t7", coach: "Joni", text: "Semis down 40% in 5 months. 2000 crash took 7 months to fall that far. Not catching this knife.", ticker: "NVDA", type: "research", timestamp: Date.now() - 86400000, votes: 4, replies: 1, bearish: true, priceAtTake: 155.00, currentPrice: 150.05, pnlSince: -3.2 },
+  { id: "t8", coach: "Keegan", text: "GOOGL at $290 is a steal. AI infra narrative is overblown — search cash cow still prints.", ticker: "GOOGL", type: "pitch", timestamp: Date.now() - 86400000 * 2, votes: 9, replies: 3, bullish: true, priceAtTake: 275.00, currentPrice: 289.65, pnlSince: 5.3 },
 ]
 
 // ─── Mock Chat Messages ─────────────────────────────────
@@ -213,6 +213,159 @@ export const researchArticles: ResearchArticle[] = [
   { id: "r3", title: "Pair Trading 101: Generating Alpha in Any Market", author: "DeFi Mo", summary: "How to execute pair trades using correlation and dispersion to extract alpha regardless of market direction.", content: "Full article about pair trading...", date: "22 Nov 2026", readTime: "8 min", source: "member", tags: ["trading", "pairs"] },
   { id: "r4", title: "Portfolio Construction for Bear Markets", author: "Joni", summary: "Position sizing, stop-loss placement, and cash management during prolonged downtrends.", content: "Full article about bear market portfolio...", date: "20 Nov 2026", readTime: "10 min", source: "skool", tags: ["portfolio", "risk-management"] },
   { id: "r5", title: "Understanding Token Buybacks: The HYPE Model", author: "Keegan", summary: "Why buyback mechanisms create a structural bid — using HYPE's fee-buyback model as a case study.", content: "Full article about token buybacks...", date: "18 Nov 2026", readTime: "6 min", source: "member", tags: ["crypto", "fundamentals"] },
+]
+
+// ─── Lessons (from Skool) ───────────────────────────────
+
+export const lessons: Lesson[] = [
+  {
+    id: "l1",
+    title: "Crypto Fundamentals: Market Structure & Cycles",
+    description: "Learn how to identify market cycles using on-chain data, volume profile, and price action. The foundational lesson every APU member starts with.",
+    content: `# Crypto Fundamentals: Market Structure & Cycles
+
+## Understanding Market Cycles
+
+Crypto markets move in predictable cycles driven by liquidity, sentiment, and technological adoption. Understanding where we are in the cycle is the single most important skill for a crypto investor.
+
+### The Four Phases
+
+1. **Accumulation** — Smart money builds positions quietly. Price ranges sideways. Volume is low.
+2. **Markup** — The public catches on. Price trends up with increasing volume. This is where most profits are made.
+3. **Distribution** — Smart money sells to latecomers. Price ranges sideways again, often with high volatility.
+4. **Markdown** — Panic selling. Price drops sharply. Volume spikes at capitulation points.
+
+## Key Indicators
+
+- **Bitcoin Dominance** — Rising BTC.D = bearish for alts. Falling = alt season.
+- **Stablecoin Supply Ratio** — High USDT+USDC supply relative to market cap = dry powder for buying.
+- **Exchange Flows** — Net outflows from exchanges = accumulation. Net inflows = potential selling.
+- **Funding Rates** — Perpetual swap funding rates show retail sentiment. Extremely positive = crowded long.
+
+## On-Chain Metrics
+
+- **MVRV Ratio** — Market Value to Realized Value. Above 3.5 = overvalued. Below 1 = undervalued.
+- **SOPR** — Spent Output Profit Ratio. Above 1 = profitable spending. Below 1 = selling at a loss (capitulation).
+- **NUPL** — Net Unrealized Profit/Loss. Maps market phases from "Belief" to "Euphoria" to "Capitulation".
+
+## Practical Application
+
+Use the on-chain dashboard on your terminal to check these metrics before making any significant portfolio decision. Never trade a position larger than 5% of your portfolio without checking where we are in the cycle.`,
+    source: 'skool',
+    date: '1 Nov 2026',
+    readTime: '15 min',
+    tags: ['fundamentals', 'market-structure', 'cycles', 'beginner'],
+    author: 'solge',
+  },
+  {
+    id: "l2",
+    title: "Position Sizing & Risk Management",
+    description: "Core principles of position sizing, stop-loss placement, and managing portfolio risk across bull and bear markets.",
+    content: `# Position Sizing & Risk Management
+
+## The 1% Rule
+
+Never risk more than 1% of your total portfolio on any single trade. This ensures a string of losses won't wipe you out.
+
+### Position Size Formula
+
+Position Size = (Account × Risk %) / (Entry - Stop Loss)
+
+## Kelly Criterion
+
+For traders with an edge, the Kelly formula tells you the optimal fraction to bet:
+
+f* = (bp - q) / b
+
+Where:
+- b = odds ratio
+- p = probability of winning
+- q = probability of losing
+
+## Diversification
+
+- 40-60% in top 3 conviction plays
+- 20-30% in mid-cap opportunities
+- 10-20% in LPs and yield
+- 10-20% cash for opportunities
+
+## Stop Loss Placement
+
+- Technical: Below support levels or EMAs
+- Volatility: 2x ATR below entry
+- Time: Exit if thesis doesn't play out within expected timeframe`,
+    source: 'skool',
+    date: '5 Nov 2026',
+    readTime: '10 min',
+    tags: ['risk-management', 'position-sizing', 'beginner'],
+    author: 'Joni',
+  },
+  {
+    id: "l3",
+    title: "DeFi Fundamentals: LPs, Yields & Impermanent Loss",
+    description: "Understanding liquidity provision, yield farming strategies, and how to manage impermanent loss risk.",
+    content: `# DeFi Fundamentals
+
+## What is a Liquidity Pool?
+
+A liquidity pool is a smart contract that holds two or more tokens, allowing users to trade between them. Liquidity providers (LPs) deposit tokens into these pools and earn fees from trades.
+
+## Impermanent Loss
+
+IL occurs when the price ratio of deposited tokens changes. The wider the divergence, the greater the loss compared to simply holding.
+
+### Mitigation Strategies
+- Concentrated liquidity in tight ranges
+- Stablecoin pairs (minimal IL)
+- Pairs with high volume (fees outweigh IL)
+- Single-sided LP positions
+
+## Yield Sources
+1. Trading fees
+2. Protocol incentives (token emissions)
+3. Reinvested rewards
+
+## Risk Assessment
+Always check: TVL, audit status, team reputation, and tokenomics before committing capital.`,
+    source: 'skool',
+    date: '10 Nov 2026',
+    readTime: '12 min',
+    tags: ['defi', 'liquidity-pools', 'yield', 'intermediate'],
+    author: 'DeFi Mo',
+  },
+  {
+    id: "l4",
+    title: "AI x Crypto: The Convergence Thesis",
+    description: "Why AI and crypto are converging, and how to position your portfolio for the next wave of AI-native crypto protocols.",
+    content: `# AI x Crypto: The Convergence
+
+## The Thesis
+
+AI needs crypto for: decentralized compute, verifiable inference, and permissionless access. Crypto needs AI for: autonomous agents, smart contract optimization, and predictive analytics.
+
+## Key Sectors
+
+1. **AI Inference Layer** — Protocols like Venice providing decentralized GPU compute for AI inference
+2. **Autonomous Agents** — AI agents executing trades, managing portfolios, and interacting with DeFi
+3. **Data Markets** — Decentralized marketplaces for training data
+4. **ZKML** — Zero-knowledge machine learning for verifiable off-chain computation
+
+## Portfolio Allocation
+
+- 40% AI Infrastructure (compute, inference)
+- 30% AI Agent Protocols
+- 20% Data & Oracle Networks
+- 10% Experimental / Early Stage
+
+## Conviction Picks
+
+The highest-conviction AI x Crypto plays combine real revenue, strong tokenomics, and a clear use case. Look for protocols with: active development, growing user base, and sustainable fee generation.`,
+    source: 'skool',
+    date: '15 Nov 2026',
+    readTime: '14 min',
+    tags: ['ai', 'crypto', 'thesis', 'advanced'],
+    author: 'solge',
+  },
 ]
 
 // ─── Bug Reports ────────────────────────────────────────
