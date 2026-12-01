@@ -154,32 +154,37 @@ export default function LeftSidebar() {
       {/* Portfolio Overview */}
       <div className="p-3 border-b border-[#1e1e2a]">
         <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b] mb-2">Portfolio Overview</h3>
-        <div className="space-y-2">
-          {['VVV', 'HYPE', 'NBIS', 'ZEC', 'BTC', 'ORBIO', 'BOT', 'Cash'].map((asset, i) => {
-            const pcts = [38.2, 15.3, 8.9, 5.4, 4.2, 3.1, 1.8, 23.1]
-            const total = { value: 218000, change: -1.2 }
-            return (
-              <div key={asset} className="flex items-center justify-between text-sm">
-                <span className="text-[#e2e8f0]">${asset}</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-[#64748b]">{pcts[i]}%</span>
-                  <div className="w-16 h-1.5 bg-[#1e1e2a] rounded-full overflow-hidden">
-                    <div className="h-full bg-indigo-500/60 rounded-full" style={{ width: `${pcts[i]}%` }} />
+        {(() => {
+          const pcts = [38.2, 15.3, 8.9, 5.4, 4.2, 3.1, 1.8, 23.1]
+          const totalVal = 218000
+          const totalChange = -1.2
+          return (
+            <>
+              <div className="space-y-2">
+                {['VVV', 'HYPE', 'NBIS', 'ZEC', 'BTC', 'ORBIO', 'BOT', 'Cash'].map((asset, i) => (
+                  <div key={asset} className="flex items-center justify-between text-sm">
+                    <span className="text-[#e2e8f0]">${asset}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#64748b]">{pcts[i]}%</span>
+                      <div className="w-16 h-1.5 bg-[#1e1e2a] rounded-full overflow-hidden">
+                        <div className="h-full bg-indigo-500/60 rounded-full" style={{ width: `${pcts[i]}%` }} />
+                      </div>
+                    </div>
                   </div>
-                </div>
+                ))}
               </div>
-            )
-          })}
-        </div>
-        <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1e1e2a] text-xs">
-          <span className="text-[#64748b]">Total</span>
-          <span className="flex items-center gap-1">
-            <span className="font-medium text-[#e2e8f0]">${(total.value / 1000).toFixed(0)}k</span>
-            <span className={total.change >= 0 ? 'text-green-500' : 'text-red-500'}>
-              {total.change >= 0 ? '+' : ''}{total.change}%
-            </span>
-          </span>
-        </div>
+              <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1e1e2a] text-xs">
+                <span className="text-[#64748b]">Total</span>
+                <span className="flex items-center gap-1">
+                  <span className="font-medium text-[#e2e8f0]">${(totalVal / 1000).toFixed(0)}k</span>
+                  <span className={totalChange >= 0 ? 'text-green-500' : 'text-red-500'}>
+                    {totalChange >= 0 ? '+' : ''}{totalChange}%
+                  </span>
+                </span>
+              </div>
+            </>
+          )
+        })()}
       </div>
 
       {/* Recent Takes */}
