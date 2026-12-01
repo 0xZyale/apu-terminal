@@ -1,0 +1,101 @@
+export type PositionSide = "long" | "short" | "closed"
+
+export interface Position {
+  id: string
+  coin: string
+  ticker: string
+  side: PositionSide
+  entry: number
+  size: number
+  currentPrice: number
+  pnl: number
+  thesis: string
+  coach: string
+  timestamp: number
+  updatedAt: number
+}
+
+export interface Take {
+  id: string
+  coach: string
+  text: string
+  ticker?: string
+  type: "pitch" | "position" | "research" | "alpha"
+  timestamp: number
+  votes: number
+  replies: number
+  bullish?: boolean
+  bearish?: boolean
+}
+
+export interface ChatMessage {
+  id: string
+  coach: string
+  text: string
+  timestamp: number
+  reactions: { emoji: string; count: number }[]
+  replies: number
+}
+
+export interface CoachSentiment {
+  ticker: string
+  sentiment: "bullish" | "bearish" | "neutral"
+  reasoning: string
+  timestamp: number
+}
+
+export interface CoachStats {
+  equitiesBullish: number   // % of equity takes that are bullish
+  equitiesBearish: number   // % bearish
+  cryptoBullish: number     // % of crypto takes that are bullish
+  cryptoBearish: number     // % bearish
+  totalPortfolioValue: number
+  portfolioChange24h: number
+  largestPosition: { ticker: string; size: number }
+}
+
+export interface Coach {
+  name: string
+  handle: string
+  avatar: string
+  active: boolean
+  pnl7d?: string
+  topCall?: string
+  sentiments: CoachSentiment[]
+  stats: CoachStats
+}
+
+export interface ResearchArticle {
+  id: string
+  title: string
+  author: string
+  summary: string
+  content: string
+  date: string
+  readTime: string
+  source: "skool" | "member"
+  tags: string[]
+}
+
+export interface WatchlistItem {
+  ticker: string
+  name: string
+  price: number
+  change24h: number
+  mentionCount: number
+  latestNote: string
+  marketCapRank: number
+  marketCap: string
+  sentiments: { coach: string; sentiment: "bullish" | "bearish" | "neutral"; reasoning: string }[]
+}
+
+export interface BugReport {
+  id: string
+  title: string
+  description: string
+  screenshot?: string
+  status: "open" | "in-progress" | "resolved"
+  reporter: string
+  timestamp: number
+  annotations: { x: number; y: number; text: string; author: string }[]
+}
