@@ -44,6 +44,22 @@ export interface CoachSentiment {
   timestamp: number
 }
 
+export interface FocusCoin {
+  ticker: string
+  name: string
+  action: "accumulate" | "hold" | "trim" | "sell"
+  reasoning: string
+  allocation: number // percentage of focus portfolio
+}
+
+export interface LPFocus {
+  name: string
+  protocol: string
+  chain: string
+  thesis: string
+  tvl: string
+}
+
 export interface CoachStats {
   equitiesBullish: number   // % of equity takes that are bullish
   equitiesBearish: number   // % bearish

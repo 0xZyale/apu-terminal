@@ -1,11 +1,12 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { bugReports } from '@/lib/data'
+import { useState, useRef, useEffect } from 'react'
+import { bugReports as mockBugs } from '@/lib/data'
 import { formatTimeAgo } from '@/lib/utils'
 import { Camera, Plus, X, Check, MessageSquare, Bug, MousePointer, Pen, Send } from 'lucide-react'
 
 export default function ReportPage() {
+  const [bugs, setBugs] = useState(mockBugs)
   const [showForm, setShowForm] = useState(false)
   const [screenshot, setScreenshot] = useState<string | null>(null)
   const [annotations, setAnnotations] = useState<{ x: number; y: number; text: string; author: string }[]>([])
@@ -14,6 +15,68 @@ export default function ReportPage() {
   const [clickPos, setClickPos] = useState<{ x: number; y: number } | null>(null)
   const screenshotRef = useRef<HTMLDivElement>(null)
   const [form, setForm] = useState({ title: '', description: '' })
+
+  // Load persisted bugs on mount
+  useEffect(() => {
+    fetch('/api/bugs')
+      .then(res => res.json())
+      .then(persistedBugs => {
+        if (persistedBugs.length > 0) {
+          setBugs(prev => {
+            const existing = [...prev]
+            for (const pb of persistedBugs) {
+              if (!existing.find(b => b.id === pb.id)) {
+                existing.unshift(pb)
+              }
+            }
+            return existing
+          })
+        }
+      })
+      .catch(() => {}) // silently fall back to mock data
+  }, [])
+
+  const handleSubmit = async () => {
+    if (!form.title.trim()) return
+    try {
+      const res = await fetch('/api/bugs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: form.title,
+          description: form.description,
+          screenshot: screenshot || undefined,
+          annotations,
+          reporter: 'solge',
+        }),
+      })
+      if (res.ok) {
+        const newBug = await res.json()
+        setBugs(prev => [newBug, ...prev])
+        setForm({ title: '', description: '' })
+        setScreenshot(null)
+        setAnnotations([])
+        setShowForm(false)
+      }
+    } catch {
+      // Fallback: add locally
+      const newBug = {
+        id: `b-local-${Date.now()}`,
+        title: form.title,
+        description: form.description,
+        screenshot: screenshot || undefined,
+        status: 'open' as const,
+        reporter: 'solge',
+        timestamp: Date.now(),
+        annotations: [],
+      }
+      setBugs(prev => [newBug, ...prev])
+      setForm({ title: '', description: '' })
+      setScreenshot(null)
+      setAnnotations([])
+      setShowForm(false)
+    }
+  }
 
   const handleScreenshot = () => {
     // In browser: canvas approach. For MVP we use a placeholder "snapshot"
@@ -119,7 +182,7 @@ export default function ReportPage() {
                   <Camera size={12} />
                   Attach snapshot
                 </button>
-                <button className="flex items-center gap-1 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded transition-colors">
+                <button onClick={handleSubmit} className="flex items-center gap-1 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded transition-colors">
                   <Send size={12} />
                   Submit
                 </button>
@@ -129,7 +192,7 @@ export default function ReportPage() {
 
           {/* Bug List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2">
-            {bugReports.map(bug => (
+            {bugs.map(bug => (
               <div key={bug.id} className="p-3 rounded-lg bg-[#111118] border border-[#1e1e2a] hover:border-[#2a2a3a] transition-colors cursor-pointer">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm font-medium">{bug.title}</span>

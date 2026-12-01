@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, Command, ChevronDown } from 'lucide-react'
+import { Bell, Command, ChevronDown, Bug } from 'lucide-react'
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -52,6 +52,13 @@ export default function TopNav() {
         <button className="p-1.5 rounded-md hover:bg-[#16161f] text-[#64748b]">
           <Command size={16} />
         </button>
+        <Link
+          href="/report"
+          className="p-1.5 rounded-md hover:bg-[#16161f] text-[#64748b] hover:text-yellow-500 relative"
+          title="Report a bug"
+        >
+          <Bug size={16} />
+        </Link>
         <div className="flex items-center gap-1.5 pl-2 border-l border-[#1e1e2a]">
           <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold">SO</div>
           <span className="text-sm">@solge</span>

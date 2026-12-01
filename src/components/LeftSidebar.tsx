@@ -1,10 +1,10 @@
 'use client'
 
-import { coaches, positions } from '@/lib/data'
+import { coaches, positions, focusCoins, focusLPs } from '@/lib/data'
 import { formatPrice, formatChange, formatUSD, getChangeColor } from '@/lib/utils'
 import Link from 'next/link'
 import { useState } from 'react'
-import { Plus, TrendingUp, TrendingDown, Minus, Wallet, Target } from 'lucide-react'
+import { Plus, TrendingUp, TrendingDown, Minus, Wallet, Target, Layers, ChevronDown } from 'lucide-react'
 
 const sentimentBadge = {
   bullish: { icon: TrendingUp, color: 'text-green-500', bg: 'bg-green-500/10' },
@@ -151,40 +151,53 @@ export default function LeftSidebar() {
         </div>
       </div>
 
-      {/* Portfolio Overview */}
+      {/* Coins We're Focusing On */}
       <div className="p-3 border-b border-[#1e1e2a]">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b] mb-2">Portfolio Overview</h3>
-        {(() => {
-          const pcts = [38.2, 15.3, 8.9, 5.4, 4.2, 3.1, 1.8, 23.1]
-          const totalVal = 218000
-          const totalChange = -1.2
-          return (
-            <>
-              <div className="space-y-2">
-                {['VVV', 'HYPE', 'NBIS', 'ZEC', 'BTC', 'ORBIO', 'BOT', 'Cash'].map((asset, i) => (
-                  <div key={asset} className="flex items-center justify-between text-sm">
-                    <span className="text-[#e2e8f0]">${asset}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-[#64748b]">{pcts[i]}%</span>
-                      <div className="w-16 h-1.5 bg-[#1e1e2a] rounded-full overflow-hidden">
-                        <div className="h-full bg-indigo-500/60 rounded-full" style={{ width: `${pcts[i]}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-between mt-2 pt-2 border-t border-[#1e1e2a] text-xs">
-                <span className="text-[#64748b]">Total</span>
-                <span className="flex items-center gap-1">
-                  <span className="font-medium text-[#e2e8f0]">${(totalVal / 1000).toFixed(0)}k</span>
-                  <span className={totalChange >= 0 ? 'text-green-500' : 'text-red-500'}>
-                    {totalChange >= 0 ? '+' : ''}{totalChange}%
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b] mb-2">Coins We're Focusing On</h3>
+        <div className="space-y-2">
+          {focusCoins.map(coin => {
+            const actionColors: Record<string, string> = {
+              accumulate: 'bg-green-500/20 text-green-500',
+              hold: 'bg-yellow-500/20 text-yellow-500',
+              trim: 'bg-orange-500/20 text-orange-500',
+              sell: 'bg-red-500/20 text-red-500',
+            }
+            return (
+              <div key={coin.ticker} className="px-2 py-1.5 rounded hover:bg-[#16161f] transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm font-medium text-[#e2e8f0]">${coin.ticker}</span>
+                  <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${actionColors[coin.action]}`}>
+                    {coin.action}
                   </span>
-                </span>
+                </div>
+                <p className="text-[10px] text-[#64748b] mt-0.5 leading-relaxed line-clamp-2">{coin.reasoning}</p>
               </div>
-            </>
-          )
-        })()}
+            )
+          })}
+        </div>
+      </div>
+
+      {/* LPs We're Focusing On */}
+      <div className="p-3 border-b border-[#1e1e2a]">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b] mb-2 flex items-center gap-1.5">
+          <Layers size={12} className="text-indigo-400" />
+          LPs We're Focusing On
+        </h3>
+        <div className="space-y-1.5">
+          {focusLPs.map(lp => (
+            <div key={lp.name} className="px-2 py-1.5 rounded hover:bg-[#16161f] transition-colors">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium text-[#e2e8f0]">{lp.name}</span>
+                <span className="text-[10px] text-[#4a4a5a]">{lp.protocol}</span>
+              </div>
+              <p className="text-[10px] text-[#64748b] mt-0.5 leading-relaxed">{lp.thesis}</p>
+              <div className="flex items-center gap-2 mt-0.5 text-[10px] text-[#4a4a5a]">
+                <span>{lp.chain}</span>
+                <span>TVL: {lp.tvl}</span>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Recent Takes */}
@@ -221,15 +234,7 @@ export default function LeftSidebar() {
         </div>
       </div>
 
-      <div className="p-3">
-        <Link
-          href="/report"
-          className="flex items-center gap-2 px-3 py-2 rounded-md bg-[#1e1e2a] hover:bg-[#2a2a3a] transition-colors text-sm text-[#e2e8f0]"
-        >
-          <span className="w-4 h-4 rounded bg-red-500/20 text-red-400 flex items-center justify-center text-xs">!</span>
-          Report a bug
-        </Link>
-      </div>
+      
     </div>
   )
 }

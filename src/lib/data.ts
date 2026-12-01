@@ -1,6 +1,6 @@
 // Data types and mock data for APU Terminal
 
-import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport } from './types'
+import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus } from './types'
 
 // ─── Mock Coaches ───────────────────────────────────────
 
@@ -184,6 +184,26 @@ export const cryptoWatchlist: WatchlistItem[] = [
 
 // Filter down to just what we use for the watchlist
 export const watchlist: WatchlistItem[] = cryptoWatchlist
+
+// ─── Focus Coins (Altcoins We're Focusing On) ──────────
+
+export const focusCoins: FocusCoin[] = [
+  { ticker: "VVV", name: "Venice Token", action: "hold", reasoning: "AI inference layer leader. Burn mechanics strong but already run up. Hold for thesis, don't add.", allocation: 35 },
+  { ticker: "HYPE", name: "Hyperliquid", action: "accumulate", reasoning: "Perp DEX market share growing. Buyback creates structural bid. Best risk/reward in crypto.", allocation: 25 },
+  { ticker: "NBIS", name: "Nebius", action: "accumulate", reasoning: "Nasdaq-100 retention catalyst at $97. Strong AI infra play with upside to $120.", allocation: 20 },
+  { ticker: "ZEC", name: "Zcash", action: "hold", reasoning: "Privacy narrative gaining but volatile. Hold position, don't add until quantum catalyst materializes.", allocation: 10 },
+  { ticker: "ORBIO", name: "Orbital Infrastructure", action: "accumulate", reasoning: "Early stage, asymmetric upside. Small allocations only — high risk.", allocation: 5 },
+  { ticker: "GOOGL", name: "Alphabet", action: "accumulate", reasoning: "AI disruption overblown. Core search undervalued at $290. Buy on weakness.", allocation: 5 },
+]
+
+// ─── LPs We're Focusing On ─────────────────────────────
+
+export const focusLPs: LPFocus[] = [
+  { name: "HYPE/USDC", protocol: "Hyperliquid", chain: "HyperEVM", thesis: "Deepest liquidity on Hyperliquid perp DEX. Core pair for HYPE ecosystem exposure.", tvl: "$340M" },
+  { name: "VVV/ETH", protocol: "Uniswap V3", chain: "Ethereum", thesis: "Primary DEX pair for Venice Token. Concentrated liquidity in tight range for fee capture.", tvl: "$28M" },
+  { name: "SOL/USDC", protocol: "Jupiter", chain: "Solana", thesis: "Highest volume Solana pair. Capital-efficient concentrated range strategy.", tvl: "$210M" },
+  { name: "BTC/USDC", protocol: "Hyperliquid", chain: "HyperEVM", thesis: "Flagship BTC pair on Hyperliquid. Low-correlation yield vs centralized perps.", tvl: "$180M" },
+]
 
 // ─── Mock Research / Skool Lessons ────────────────────
 
