@@ -3,13 +3,66 @@
 import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
 import { researchArticles } from '@/lib/data'
-import { useState } from 'react'
-import { BookOpen, Clock, User, ArrowRight, ExternalLink, Filter, MessageSquare, MessageCircle, RefreshCw } from 'lucide-react'
+import { useCoach, useResources, addResource, toggleResourcePin, removeResource } from '@/lib/store'
+import { useState, useRef } from 'react'
+import {
+  BookOpen, Clock, User, ArrowRight, ExternalLink, Filter, MessageSquare, MessageCircle, RefreshCw,
+  FolderOpen, Plus, X, Pin, PinOff, Trash2, Upload, Link2, FileText, Check,
+} from 'lucide-react'
+
+const MAX_UPLOAD = 1.5 * 1024 * 1024 // 1.5MB — stored in the browser for now
 
 export default function ResearchPage() {
+  const coach = useCoach()
+  const resources = useResources()
   const [selectedArticle, setSelectedArticle] = useState<string | null>(null)
   const [sourceFilter, setSourceFilter] = useState<'all' | 'skool' | 'member'>('all')
-  const [activeTab, setActiveTab] = useState<'articles' | 'market-updates'>('articles')
+  const [activeTab, setActiveTab] = useState<'articles' | 'market-updates' | 'resources'>('articles')
+
+  // Resource form (coaches only)
+  const [showAddResource, setShowAddResource] = useState(false)
+  const [resourceForm, setResourceForm] = useState({ title: '', description: '', url: '' })
+  const [uploadedFile, setUploadedFile] = useState<{ fileName: string; dataUrl: string } | null>(null)
+  const [resourceError, setResourceError] = useState<string | null>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const handleFile = (file: File | undefined) => {
+    setResourceError(null)
+    if (!file) { setUploadedFile(null); return }
+    if (file.size > MAX_UPLOAD) {
+      setResourceError(`"${file.name}" is ${(file.size / 1024 / 1024).toFixed(1)}MB. Uploads are capped at 1.5MB until cloud storage is wired.`)
+      setUploadedFile(null)
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      setUploadedFile({ fileName: file.name, dataUrl: String(reader.result) })
+      setResourceForm(f => ({ ...f, title: f.title || file.name.replace(/\.[^.]+$/, '') }))
+    }
+    reader.readAsDataURL(file)
+  }
+
+  const submitResource = () => {
+    if (!coach) return
+    const title = resourceForm.title.trim()
+    if (!title) { setResourceError('Give the resource a title.'); return }
+    if (!resourceForm.url.trim() && !uploadedFile) {
+      setResourceError('Add a link or upload a file.')
+      return
+    }
+    addResource({
+      title,
+      description: resourceForm.description.trim() || undefined,
+      url: resourceForm.url.trim() || undefined,
+      fileName: uploadedFile?.fileName,
+      dataUrl: uploadedFile?.dataUrl,
+      author: coach,
+    })
+    setResourceForm({ title: '', description: '', url: '' })
+    setUploadedFile(null)
+    setResourceError(null)
+    setShowAddResource(false)
+  }
 
   const filtered = sourceFilter === 'all' 
     ? researchArticles 
@@ -57,6 +110,20 @@ export default function ResearchPage() {
           >
             <RefreshCw size={14} className="inline mr-1.5" />
             Market Updates
+          </button>
+          <button
+            onClick={() => setActiveTab('resources')}
+            className={`px-4 py-2.5 text-sm border-b-2 transition-colors ${
+              activeTab === 'resources'
+                ? 'border-indigo-500 text-white font-medium'
+                : 'border-transparent text-[#64748b] hover:text-[#e2e8f0]'
+            }`}
+          >
+            <FolderOpen size={14} className="inline mr-1.5" />
+            Resources
+            {resources.length > 0 && (
+              <span className="ml-1.5 text-[10px] bg-[#1e1e2a] text-[#64748b] px-1.5 py-0.5 rounded">{resources.length}</span>
+            )}
           </button>
         </div>
 
@@ -228,6 +295,161 @@ export default function ResearchPage() {
             </div>
           </div>
         )}
+        {activeTab === 'resources' && (
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <p className="text-xs text-[#64748b]">
+                Sheets, docs and links the coaches use. Newest first, pinned stay on top.
+              </p>
+              {coach ? (
+                <button
+                  onClick={() => setShowAddResource(v => !v)}
+                  className="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                >
+                  <Plus size={12} /> Add resource
+                </button>
+              ) : (
+                <span className="text-[10px] text-[#3a3a4a]">Sign in as a coach to upload</span>
+              )}
+            </div>
+
+            {/* Add resource form (coaches) */}
+            {coach && showAddResource && (
+              <div className="p-3 rounded-lg bg-[#111118] border border-[#1e1e2a] space-y-2">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-medium">New resource</h3>
+                  <button onClick={() => { setShowAddResource(false); setResourceError(null) }} className="text-[#64748b] hover:text-[#e2e8f0]">
+                    <X size={14} />
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  placeholder="Title"
+                  value={resourceForm.title}
+                  onChange={e => setResourceForm({ ...resourceForm, title: e.target.value })}
+                  className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded-md px-3 py-1.5 text-sm text-[#e2e8f0] placeholder-[#64748b] focus:outline-none focus:border-indigo-500"
+                />
+                <input
+                  type="text"
+                  placeholder="Description (optional)"
+                  value={resourceForm.description}
+                  onChange={e => setResourceForm({ ...resourceForm, description: e.target.value })}
+                  className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded-md px-3 py-1.5 text-sm text-[#e2e8f0] placeholder-[#64748b] focus:outline-none focus:border-indigo-500"
+                />
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <Link2 size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#4a4a5a]" />
+                    <input
+                      type="url"
+                      placeholder="Link (sheet, doc, article)"
+                      value={resourceForm.url}
+                      onChange={e => setResourceForm({ ...resourceForm, url: e.target.value })}
+                      className="w-full bg-[#0a0a0f] border border-[#1e1e2a] rounded-md pl-7 pr-3 py-1.5 text-sm text-[#e2e8f0] placeholder-[#64748b] focus:outline-none focus:border-indigo-500"
+                    />
+                  </div>
+                  <span className="text-[10px] text-[#4a4a5a]">or</span>
+                  <input ref={fileRef} type="file" className="hidden" onChange={e => handleFile(e.target.files?.[0])} />
+                  <button
+                    onClick={() => fileRef.current?.click()}
+                    className="flex items-center gap-1 text-xs bg-[#1e1e2a] text-[#64748b] hover:text-[#e2e8f0] px-2.5 py-1.5 rounded-md"
+                  >
+                    <Upload size={12} /> Upload
+                  </button>
+                </div>
+                {uploadedFile && (
+                  <div className="flex items-center gap-1.5 text-xs text-green-500">
+                    <FileText size={12} /> {uploadedFile.fileName}
+                    <button onClick={() => setUploadedFile(null)} className="text-[#64748b] hover:text-red-400">
+                      <X size={11} />
+                    </button>
+                  </div>
+                )}
+                {resourceError && <p className="text-xs text-yellow-500">{resourceError}</p>}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={submitResource}
+                    className="flex items-center gap-1 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-md text-xs font-medium transition-colors"
+                  >
+                    <Check size={12} /> Add to Resources
+                  </button>
+                  <p className="text-[10px] text-[#4a4a5a]">Uploads up to 1.5MB, stored in this browser until cloud storage is wired.</p>
+                </div>
+              </div>
+            )}
+
+            {resources.length === 0 && (
+              <div className="text-center py-10 text-sm text-[#64748b]">No resources yet.</div>
+            )}
+
+            {resources.map(resource => (
+              <div
+                key={resource.id}
+                className={`p-4 rounded-lg bg-[#111118] border transition-colors ${
+                  resource.pinned ? 'border-indigo-500/40' : 'border-[#1e1e2a] hover:border-[#2a2a3a]'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start gap-2 min-w-0">
+                    <FileText size={15} className={resource.pinned ? 'text-indigo-400 mt-0.5 shrink-0' : 'text-[#64748b] mt-0.5 shrink-0'} />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-medium">{resource.title}</span>
+                        {resource.pinned && (
+                          <span className="text-[9px] bg-indigo-500/20 text-indigo-300 px-1.5 py-0.5 rounded font-medium flex items-center gap-0.5">
+                            <Pin size={8} /> Pinned
+                          </span>
+                        )}
+                      </div>
+                      {resource.description && (
+                        <p className="text-sm text-[#64748b] mt-1 leading-relaxed">{resource.description}</p>
+                      )}
+                      <div className="flex items-center gap-3 text-[11px] text-[#4a4a5a] mt-1.5">
+                        <span className="flex items-center gap-1"><User size={10} /> {resource.author}</span>
+                        <span className="flex items-center gap-1">
+                          <Clock size={10} /> {new Date(resource.createdAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                        </span>
+                        {resource.fileName && <span className="truncate max-w-[180px]">{resource.fileName}</span>}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    {(resource.url || resource.dataUrl) && (
+                      <a
+                        href={resource.url || resource.dataUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#64748b] hover:text-indigo-400 p-1"
+                        title={resource.dataUrl ? 'Open file' : 'Open link'}
+                      >
+                        <ExternalLink size={13} />
+                      </a>
+                    )}
+                    {coach && (
+                      <>
+                        <button
+                          onClick={() => toggleResourcePin(resource.id)}
+                          className={`p-1 ${resource.pinned ? 'text-indigo-400 hover:text-indigo-300' : 'text-[#64748b] hover:text-indigo-400'}`}
+                          title={resource.pinned ? 'Unpin' : 'Pin to top'}
+                        >
+                          {resource.pinned ? <PinOff size={13} /> : <Pin size={13} />}
+                        </button>
+                        <button
+                          onClick={() => removeResource(resource.id)}
+                          className="text-[#64748b] hover:text-red-400 p-1"
+                          title="Remove resource"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
       </div>
       <RightSidebar />
     </div>

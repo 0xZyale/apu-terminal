@@ -128,6 +128,37 @@ export interface WatchlistItem {
   sentiments: { coach: string; sentiment: "bullish" | "bearish" | "neutral"; reasoning: string }[]
 }
 
+// ─── Recent Trades ─────────────────────────────────────
+
+export type TradeAction = 'long' | 'short' | 'tp' | 'close' | 'cut' | 'stopped-out'
+export type TradeExtraAction = 'hedge' | 'trim' | 'swing'
+
+export interface Trade {
+  id: string
+  ticker: string
+  coach: string
+  action: TradeAction
+  price: number
+  timestamp: number
+  source: 'pick-sheet' | 'terminal'
+  extraAction?: TradeExtraAction
+  comment?: string
+}
+
+// ─── Research Resources ────────────────────────────────
+
+export interface Resource {
+  id: string
+  title: string
+  description?: string
+  url?: string
+  fileName?: string
+  dataUrl?: string          // small uploads, stored in the browser
+  author: string
+  createdAt: number
+  pinned: boolean
+}
+
 export interface BugReport {
   id: string
   title: string

@@ -4,10 +4,12 @@ import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
 import { positions, coaches } from '@/lib/data'
 import { formatPrice, formatChange, formatUSD, getChangeColor, formatTimeAgo } from '@/lib/utils'
+import { useSiteSettings } from '@/lib/site'
 import { useState } from 'react'
 import { Plus, X, TrendingUp, TrendingDown, Minus, Wallet, BarChart3, RefreshCw } from 'lucide-react'
 
 export default function PositionsPage() {
+  const hidePortfolio = useSiteSettings().hideCoachPortfolio
   const [showForm, setShowForm] = useState(false)
   const [priceSim, setPriceSim] = useState<Record<string, number>>({})
   const [simActive, setSimActive] = useState(false)
@@ -75,12 +77,14 @@ export default function PositionsPage() {
               <h1 className="text-lg font-semibold">Positions</h1>
               <div className="flex items-center gap-3 mt-1">
                 <span className="text-sm text-[#64748b]">
-                  {activePositions.length} active · {formatUSD(totalPortfolioValue)}
+                  {activePositions.length} active{hidePortfolio ? '' : ` · ${formatUSD(totalPortfolioValue)}`}
                 </span>
-                <span className={`text-sm font-medium flex items-center gap-1 ${totalPnl >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                  {totalPnl >= 0 ? '+' : ''}{formatUSD(totalPnl)}
-                  {simActive && <span className="text-[10px] text-[#64748b] font-normal">(simulated)</span>}
-                </span>
+                {!hidePortfolio && (
+                  <span className={`text-sm font-medium flex items-center gap-1 ${totalPnl >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                    {totalPnl >= 0 ? '+' : ''}{formatUSD(totalPnl)}
+                    {simActive && <span className="text-[10px] text-[#64748b] font-normal">(simulated)</span>}
+                  </span>
+                )}
               </div>
             </div>
             <div className="flex items-center gap-2">
@@ -179,14 +183,18 @@ export default function PositionsPage() {
                   <span className="text-sm font-medium">{c.name}</span>
                 </div>
                 <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-[#64748b]">
-                    <span>Portfolio</span>
-                    <span className="text-[#e2e8f0]">{formatUSD(c.totalValue)}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-[#64748b]">
-                    <span>Avg return</span>
-                    <span className={c.avgReturn >= 0 ? 'text-green-500' : 'text-red-500'}>{c.avgReturn >= 0 ? '+' : ''}{c.avgReturn.toFixed(1)}%</span>
-                  </div>
+                  {!hidePortfolio && (
+                    <>
+                      <div className="flex items-center justify-between text-[#64748b]">
+                        <span>Portfolio</span>
+                        <span className="text-[#e2e8f0]">{formatUSD(c.totalValue)}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-[#64748b]">
+                        <span>Avg return</span>
+                        <span className={c.avgReturn >= 0 ? 'text-green-500' : 'text-red-500'}>{c.avgReturn >= 0 ? '+' : ''}{c.avgReturn.toFixed(1)}%</span>
+                      </div>
+                    </>
+                  )}
                   <div>
                     <div className="flex items-center justify-between text-[10px] text-[#64748b] mb-0.5">
                       <span>Equities <TrendingUp size={10} className="inline text-green-500" /></span>
@@ -290,14 +298,16 @@ export default function PositionsPage() {
         </div>
 
         {/* Position Stats */}
-        <div className="px-4 pb-4 grid grid-cols-4 gap-3">
-          <div className="p-3 rounded-lg bg-[#111118] border border-[#1e1e2a]">
-            <p className="text-xs text-[#64748b]">Total Portfolio</p>
-            <p className="text-lg font-semibold text-[#e2e8f0]">{formatUSD(totalPortfolioValue)}</p>
-            <p className={`text-xs ${totalPnl >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-              {totalPnl >= 0 ? '+' : ''}{formatUSD(totalPnl)} total P&L
-            </p>
-          </div>
+        <div className={`px-4 pb-4 grid gap-3 ${hidePortfolio ? 'grid-cols-3' : 'grid-cols-4'}`}>
+          {!hidePortfolio && (
+            <div className="p-3 rounded-lg bg-[#111118] border border-[#1e1e2a]">
+              <p className="text-xs text-[#64748b]">Total Portfolio</p>
+              <p className="text-lg font-semibold text-[#e2e8f0]">{formatUSD(totalPortfolioValue)}</p>
+              <p className={`text-xs ${totalPnl >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                {totalPnl >= 0 ? '+' : ''}{formatUSD(totalPnl)} total P&L
+              </p>
+            </div>
+          )}
           <div className="p-3 rounded-lg bg-[#111118] border border-[#1e1e2a]">
             <p className="text-xs text-[#64748b]">Win Rate</p>
             <p className="text-lg font-semibold text-green-500">80%</p>

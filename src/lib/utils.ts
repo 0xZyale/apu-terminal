@@ -32,6 +32,11 @@ export function getChangeColor(pct: number): string {
   return 'text-gray-300'
 }
 
+/** "2 Dec" — compact trade date shown at the top right of a trade row. */
+export function formatTradeDate(timestamp: number): string {
+  return new Date(timestamp).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+}
+
 export function cn(...classes: (string | boolean | undefined)[]): string {
   return classes.filter(Boolean).join(' ')
 }

@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, Command, ChevronDown, Bug, User, Check } from 'lucide-react'
+import { Bell, Command, ChevronDown, Bug, User, Check, LayoutGrid } from 'lucide-react'
 import { useState } from 'react'
 import { coaches } from '@/lib/data'
 import { useCoach, signInCoach } from '@/lib/store'
+import { useEditMode, setEditMode } from '@/lib/site'
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -18,6 +19,7 @@ const navItems = [
 export default function TopNav() {
   const pathname = usePathname()
   const coach = useCoach()
+  const editing = useEditMode()
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
@@ -106,8 +108,20 @@ export default function TopNav() {
                   {coach === c.name && <Check size={12} className="text-indigo-400" />}
                 </button>
               ))}
-              <p className="px-3 pt-2 pb-1 text-[10px] text-[#3a3a4a] border-t border-[#1e1e2a] mt-1">
-                Mock coach sign-in. Gates edit &amp; add controls.
+              <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[#4a4a5a] border-t border-[#1e1e2a] mt-1">
+                Site
+              </p>
+              <button
+                onClick={() => { setEditMode(!editing); setMenuOpen(false) }}
+                className={`w-full flex items-center justify-between px-3 py-1.5 text-sm hover:bg-[#16161f] ${
+                  editing ? 'text-indigo-300' : 'text-[#64748b] hover:text-[#e2e8f0]'
+                }`}
+              >
+                <span className="flex items-center gap-2"><LayoutGrid size={12} /> Site edit mode</span>
+                {editing && <Check size={12} className="text-indigo-400" />}
+              </button>
+              <p className="px-3 pb-2 pt-1 text-[10px] text-[#3a3a4a]">
+                Reorder sections, hide portfolio, save settings. Coaches only.
               </p>
             </div>
           )}

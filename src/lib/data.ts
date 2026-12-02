@@ -1,6 +1,6 @@
 // Data types and mock data for APU Terminal
 
-import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus, Lesson } from './types'
+import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus, Lesson, Trade, Resource } from './types'
 
 // ─── Mock Coaches ───────────────────────────────────────
 
@@ -220,6 +220,38 @@ export const focusLPs: LPFocus[] = [
   { name: "VVV/ETH", protocol: "Uniswap V3", chain: "Ethereum", thesis: "Primary DEX pair for Venice Token. Concentrated liquidity in tight range for fee capture.", tvl: "$28M" },
   { name: "SOL/USDC", protocol: "Jupiter", chain: "Solana", thesis: "Highest volume Solana pair. Capital-efficient concentrated range strategy.", tvl: "$210M" },
   { name: "BTC/USDC", protocol: "Hyperliquid", chain: "HyperEVM", thesis: "Flagship BTC pair on Hyperliquid. Low-correlation yield vs centralized perps.", tvl: "$180M" },
+]
+
+// ─── Recent Trades (from the picks sheet) ──────────────
+
+export const seedTrades: Trade[] = [
+  { id: 'tr1', ticker: 'HYPE', coach: 'solge', action: 'long', price: 62.10, timestamp: Date.now() - 3600000 * 5, source: 'pick-sheet' },
+  { id: 'tr2', ticker: 'VVV', coach: 'Keegan', action: 'tp', price: 24.80, timestamp: Date.now() - 86400000, source: 'pick-sheet' },
+  { id: 'tr3', ticker: 'ZEC', coach: 'Joni', action: 'tp', price: 782.40, timestamp: Date.now() - 86400000 * 2, source: 'pick-sheet' },
+  { id: 'tr4', ticker: 'NBIS', coach: 'Keegan', action: 'long', price: 88.20, timestamp: Date.now() - 86400000 * 3, source: 'pick-sheet' },
+]
+
+// ─── Research Resources (uploaded by coaches) ──────────
+
+export const seedResources: Resource[] = [
+  {
+    id: 'res1',
+    title: 'Altcoin Picks Sheet — Week 49',
+    description: 'This week\'s altcoin picks, position sizes and invalidation levels.',
+    url: 'https://docs.google.com/spreadsheets',
+    author: 'solge',
+    createdAt: Date.now() - 3600000 * 8,
+    pinned: true,
+  },
+  {
+    id: 'res2',
+    title: 'DeFi Picks Sheet — Week 49',
+    description: 'LP focus list, ranges and thesis notes for the week.',
+    url: 'https://docs.google.com/spreadsheets',
+    author: 'DeFi Mo',
+    createdAt: Date.now() - 3600000 * 20,
+    pinned: false,
+  },
 ]
 
 // ─── Mock Research / Skool Lessons ────────────────────

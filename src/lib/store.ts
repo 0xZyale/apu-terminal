@@ -9,8 +9,8 @@
 // Snapshots are cached so useSyncExternalStore gets stable references.
 
 import { useSyncExternalStore } from 'react'
-import { takes as seedTakes, altcoinPicks } from './data'
-import type { Take, FocusCoin } from './types'
+import { takes as seedTakes, altcoinPicks, seedTrades, seedResources } from './data'
+import type { Take, FocusCoin, Trade, Resource } from './types'
 
 const COACH_KEY = 'apu-coach-session'
 const TAKES_KEY = 'apu-takes-v1'
@@ -183,7 +183,6 @@ export function removePick(view: PickView, ticker: string) {
 }
 
 // ─── Coach stats overrides ─────────────────────────────
-
 export interface CoachStatsPatch {
   portfolioChange24h?: number
   totalPortfolioValue?: number
@@ -204,5 +203,130 @@ export function useCoachStats(): Record<string, CoachStatsPatch> {
 export function saveCoachStats(name: string, patch: CoachStatsPatch) {
   statsCache = { ...loadStats(), [name]: { ...loadStats()[name], ...patch } }
   write(STATS_KEY, statsCache)
+  emit()
+}
+
+// ─── Recent trades ─────────────────────────────────────
+
+const TRADES_KEY = 'apu-trades-v1'
+
+let tradesCache: Trade[] | null = null
+
+function loadTrades(): Trade[] {
+  if (tradesCache) return tradesCache
+  tradesCache = read<Trade[]>(TRADES_KEY, seedTrades)
+  return tradesCache
+}
+
+export function useTrades(): Trade[] {
+  return useSyncExternalStore(subscribe, loadTrades, () => seedTrades)
+}
+
+export interface NewTrade {
+  ticker: string
+  coach: string
+  action: Trade['action']
+  price: number
+  timestamp?: number
+}
+
+export function addTrade(input: NewTrade) {
+  const trade: Trade = {
+    id: `tr-${Date.now()}`,
+    timestamp: input.timestamp ?? Date.now(),
+    source: 'terminal',
+    ...input,
+  }
+  tradesCache = [trade, ...loadTrades()]
+  write(TRADES_KEY, tradesCache)
+  emit()
+}
+
+export function updateTrade(id: string, patch: Partial<Trade>) {
+  tradesCache = loadTrades().map(t => (t.id === id ? { ...t, ...patch } : t))
+  write(TRADES_KEY, tradesCache)
+  emit()
+}
+
+export function removeTrade(id: string) {
+  tradesCache = loadTrades().filter(t => t.id !== id)
+  write(TRADES_KEY, tradesCache)
+  emit()
+}
+
+// ─── Research resources ────────────────────────────────
+
+const RESOURCES_KEY = 'apu-resources-v1'
+
+let resourcesCache: Resource[] | null = null
+
+function loadResources(): Resource[] {
+  if (resourcesCache) return resourcesCache
+  resourcesCache = read<Resource[]>(RESOURCES_KEY, seedResources)
+  return resourcesCache
+}
+
+/** Pinned first, then newest first. */
+function sortResources(list: Resource[]): Resource[] {
+  return [...list].sort((a, b) => {
+    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
+    return b.createdAt - a.createdAt
+  })
+}
+
+export function getResources(): Resource[] {
+  return sortResources(loadResources())
+}
+
+let sortedCache: Resource[] | null = null
+
+export function useResources(): Resource[] {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      // Cache the sorted result so useSyncExternalStore gets a stable reference.
+      const sorted = sortResources(loadResources())
+      const prev = sortedCache
+      if (prev && prev.length === sorted.length && prev.every((r, i) => r === sorted[i])) return prev
+      sortedCache = sorted
+      return sorted
+    },
+    () => sortResources(seedResources),
+  )
+}
+
+export interface NewResource {
+  title: string
+  description?: string
+  url?: string
+  fileName?: string
+  dataUrl?: string
+  author: string
+}
+
+export function addResource(input: NewResource) {
+  const resource: Resource = {
+    id: `res-${Date.now()}`,
+    createdAt: Date.now(),
+    pinned: false,
+    ...input,
+  }
+  resourcesCache = [resource, ...loadResources()]
+  sortedCache = null
+  write(RESOURCES_KEY, resourcesCache)
+  emit()
+}
+
+export function toggleResourcePin(id: string) {
+  resourcesCache = loadResources().map(r => (r.id === id ? { ...r, pinned: !r.pinned } : r))
+  sortedCache = null
+  write(RESOURCES_KEY, resourcesCache)
+  emit()
+}
+
+export function removeResource(id: string) {
+  resourcesCache = loadResources().filter(r => r.id !== id)
+  sortedCache = null
+  write(RESOURCES_KEY, resourcesCache)
   emit()
 }
