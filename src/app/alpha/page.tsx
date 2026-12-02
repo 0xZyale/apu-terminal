@@ -2,7 +2,8 @@
 
 import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
-import { takes, coaches } from '@/lib/data'
+import { coaches } from '@/lib/data'
+import { useTakes, useCoach } from '@/lib/store'
 import { formatTimeAgo } from '@/lib/utils'
 import { TrendingUp, MessageSquare, Search, ArrowUpRight, Tag, Plus, X } from 'lucide-react'
 import Link from 'next/link'
@@ -11,6 +12,8 @@ import { useState } from 'react'
 const filterTypes = ['All', 'Pitch', 'Position', 'Research', 'Alpha']
 
 export default function AlphaPage() {
+  const coach = useCoach()
+  const takes = useTakes()
   const [activeType, setActiveType] = useState('All')
   const [activeTag, setActiveTag] = useState<string | null>(null)
   const [search, setSearch] = useState('')
@@ -88,7 +91,7 @@ export default function AlphaPage() {
                 #{tag}
               </button>
             ))}
-            {showTagInput ? (
+            {coach && (showTagInput ? (
               <span className="inline-flex items-center gap-1">
                 <input
                   type="text"
@@ -110,7 +113,7 @@ export default function AlphaPage() {
               >
                 <Plus size={10} /> tag
               </button>
-            )}
+            ))}
           </div>
         </div>
 

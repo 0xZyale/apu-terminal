@@ -196,6 +196,23 @@ export const focusCoins: FocusCoin[] = [
   { ticker: "GOOGL", name: "Alphabet", action: "accumulate", reasoning: "AI disruption overblown. Core search undervalued at $290. Buy on weakness.", allocation: 5 },
 ]
 
+// ─── Altcoin Picks — Week view ─────────────────────────
+// "Week" scans the altcoin picks sheet for what we are looking at this week.
+// Long term reuses focusCoins (the core thesis book).
+
+export const weekPicks: FocusCoin[] = [
+  { ticker: "HYPE", name: "Hyperliquid", action: "accumulate", reasoning: "Perp DEX volume share at highs and buyback bid holding. Core add for the week.", allocation: 30 },
+  { ticker: "VVV", name: "Venice Token", action: "hold", reasoning: "Burn records post-Black Friday. Already run — hold, don't chase.", allocation: 30 },
+  { ticker: "NBIS", name: "Nebius", action: "accumulate", reasoning: "Nasdaq-100 retention test at $97 this week. Add on confirmation.", allocation: 20 },
+  { ticker: "ZEC", name: "Zcash", action: "trim", reasoning: "Privacy bid lifting the tape. Trim a slice into strength, keep a core.", allocation: 10 },
+  { ticker: "ORBIO", name: "Orbital Infrastructure", action: "accumulate", reasoning: "Asymmetric small cap. Starter size only while it bases.", allocation: 10 },
+]
+
+export const altcoinPicks: { week: FocusCoin[]; longTerm: FocusCoin[] } = {
+  week: weekPicks,
+  longTerm: focusCoins,
+}
+
 // ─── LPs We're Focusing On ─────────────────────────────
 
 export const focusLPs: LPFocus[] = [

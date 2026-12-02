@@ -2,7 +2,10 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Bell, Command, ChevronDown, Bug } from 'lucide-react'
+import { Bell, Command, ChevronDown, Bug, User, Check } from 'lucide-react'
+import { useState } from 'react'
+import { coaches } from '@/lib/data'
+import { useCoach, signInCoach } from '@/lib/store'
 
 const navItems = [
   { label: 'Home', href: '/' },
@@ -14,6 +17,8 @@ const navItems = [
 
 export default function TopNav() {
   const pathname = usePathname()
+  const coach = useCoach()
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <nav className="h-12 border-b border-[#1e1e2a] flex items-center px-4 bg-[#0a0a0f] z-50">
@@ -63,10 +68,49 @@ export default function TopNav() {
             ⌘⇧S
           </span>
         </Link>
-        <div className="flex items-center gap-1.5 pl-2 border-l border-[#1e1e2a]">
-          <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold">SO</div>
-          <span className="text-sm">@solge</span>
-          <ChevronDown size={14} className="text-[#64748b]" />
+        <div className="relative flex items-center gap-1.5 pl-2 border-l border-[#1e1e2a]">
+          <button
+            onClick={() => setMenuOpen(v => !v)}
+            className="flex items-center gap-1.5 hover:bg-[#16161f] rounded-md px-1 py-1 transition-colors"
+            title={coach ? 'Signed in as coach' : 'Sign in as a coach'}
+          >
+            <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${coach ? 'bg-indigo-600' : 'bg-[#2a2a3a] text-[#64748b]'}`}>
+              {coach ? coach.slice(0, 2).toUpperCase() : <User size={12} />}
+            </div>
+            <span className="text-sm">{coach ?? 'Guest'}</span>
+            {coach && <span className="text-[9px] bg-green-500/20 text-green-500 px-1 py-0.5 rounded font-medium">COACH</span>}
+            <ChevronDown size={14} className="text-[#64748b]" />
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 top-full mt-1 w-56 bg-[#111118] border border-[#1e1e2a] rounded-lg shadow-xl z-50 py-1">
+              <p className="px-3 py-1 text-[10px] uppercase tracking-wider text-[#4a4a5a]">View as</p>
+              <button
+                onClick={() => { signInCoach(null); setMenuOpen(false) }}
+                className="w-full flex items-center justify-between px-3 py-1.5 text-sm text-[#64748b] hover:bg-[#16161f] hover:text-[#e2e8f0]"
+              >
+                <span className="flex items-center gap-2"><User size={12} /> Guest / viewer</span>
+                {!coach && <Check size={12} className="text-indigo-400" />}
+              </button>
+              <p className="px-3 pt-2 pb-1 text-[10px] uppercase tracking-wider text-[#4a4a5a]">Coaches</p>
+              {coaches.map(c => (
+                <button
+                  key={c.name}
+                  onClick={() => { signInCoach(c.name); setMenuOpen(false) }}
+                  className="w-full flex items-center justify-between px-3 py-1.5 text-sm text-[#64748b] hover:bg-[#16161f] hover:text-[#e2e8f0]"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold ${c.active ? 'bg-indigo-600 text-white' : 'bg-[#2a2a3a]'}`}>{c.avatar}</span>
+                    {c.name}
+                  </span>
+                  {coach === c.name && <Check size={12} className="text-indigo-400" />}
+                </button>
+              ))}
+              <p className="px-3 pt-2 pb-1 text-[10px] text-[#3a3a4a] border-t border-[#1e1e2a] mt-1">
+                Mock coach sign-in. Gates edit &amp; add controls.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </nav>

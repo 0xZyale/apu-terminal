@@ -3,6 +3,7 @@
 import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
 import { chatMessages, coaches } from '@/lib/data'
+import { useCoach } from '@/lib/store'
 import { formatTimeAgo } from '@/lib/utils'
 import { useState } from 'react'
 import { Send, Hash, MessageSquare, ThumbsUp, Reply, Lock, CheckCircle, AlertTriangle, Sparkles, Eye, X } from 'lucide-react'
@@ -16,6 +17,7 @@ const chatRooms = [
 ]
 
 export default function SocialPage() {
+  const coach = useCoach()
   const [newMessage, setNewMessage] = useState('')
   const [activeRoom, setActiveRoom] = useState('global')
   const [pitchDraft, setPitchDraft] = useState('')
@@ -149,24 +151,26 @@ export default function SocialPage() {
                     </div>
                     <p className="text-xs text-[#64748b]">{item.aiReasoning}</p>
                   </div>
-                  <div className="flex items-center gap-2 mt-2">
-                    {item.aiStatus !== 'approved' && (
-                      <button className="text-xs bg-green-500/20 text-green-500 hover:bg-green-500/30 px-2 py-1 rounded transition-colors flex items-center gap-1">
-                        <CheckCircle size={10} /> Approve
+                  {coach && (
+                    <div className="flex items-center gap-2 mt-2">
+                      {item.aiStatus !== 'approved' && (
+                        <button className="text-xs bg-green-500/20 text-green-500 hover:bg-green-500/30 px-2 py-1 rounded transition-colors flex items-center gap-1">
+                          <CheckCircle size={10} /> Approve
+                        </button>
+                      )}
+                      {item.aiStatus === 'approved' && (
+                        <button className="text-xs bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 px-2 py-1 rounded transition-colors flex items-center gap-1">
+                          <Send size={10} /> Publish
+                        </button>
+                      )}
+                      <button className="text-xs bg-[#1e1e2a] text-[#64748b] hover:text-[#e2e8f0] px-2 py-1 rounded transition-colors">
+                        Edit
                       </button>
-                    )}
-                    {item.aiStatus === 'approved' && (
-                      <button className="text-xs bg-indigo-600/20 text-indigo-400 hover:bg-indigo-600/30 px-2 py-1 rounded transition-colors flex items-center gap-1">
-                        <Send size={10} /> Publish
+                      <button className="text-xs text-[#64748b] hover:text-red-400 px-2 py-1 rounded transition-colors">
+                        Reject
                       </button>
-                    )}
-                    <button className="text-xs bg-[#1e1e2a] text-[#64748b] hover:text-[#e2e8f0] px-2 py-1 rounded transition-colors">
-                      Edit
-                    </button>
-                    <button className="text-xs text-[#64748b] hover:text-red-400 px-2 py-1 rounded transition-colors">
-                      Reject
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -242,14 +246,18 @@ export default function SocialPage() {
                   <button className="flex items-center gap-1 hover:text-[#e2e8f0]">
                     <MessageSquare size={12} /> Text
                   </button>
-                  <span>·</span>
-                  <button
-                    onClick={() => setShowPitchForm(!showPitchForm)}
-                    className="flex items-center gap-1 hover:text-indigo-400"
-                  >
-                    <Sparkles size={12} /> Draft a pull
-                  </button>
-                  {activeRoom === 'coaches' && (
+                  {coach && (
+                    <>
+                      <span>·</span>
+                      <button
+                        onClick={() => setShowPitchForm(!showPitchForm)}
+                        className="flex items-center gap-1 hover:text-indigo-400"
+                      >
+                        <Sparkles size={12} /> Draft a pull
+                      </button>
+                    </>
+                  )}
+                  {coach && activeRoom === 'coaches' && (
                     <>
                       <span>·</span>
                       <button className="flex items-center gap-1 hover:text-indigo-400">
