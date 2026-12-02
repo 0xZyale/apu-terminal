@@ -112,14 +112,14 @@ export async function saveSiteSettings(author: string): Promise<SaveResult> {
     })
     const body = await res.json().catch(() => ({}))
     if (!res.ok) {
-      return { ok: true, persisted: false, message: 'Saved in this browser — server storage refused the write.' }
+      return { ok: true, persisted: false, message: 'Saved for this browser — server storage refused the write.' }
     }
     if (body?.persisted === false) {
-      return { ok: true, persisted: false, message: 'Saved in this browser — server storage is read-only here.' }
+      return { ok: true, persisted: false, message: 'Saved for this browser. Site-wide sync needs the database.' }
     }
-    return { ok: true, persisted: true, message: 'Site settings saved for everyone.' }
+    return { ok: true, persisted: true, message: 'Saved — this layout is live for every coach.' }
   } catch {
-    return { ok: true, persisted: false, message: 'Saved in this browser — could not reach the server.' }
+    return { ok: true, persisted: false, message: 'Saved for this browser — could not reach the server.' }
   }
 }
 
