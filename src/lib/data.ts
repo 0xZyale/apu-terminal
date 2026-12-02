@@ -222,8 +222,66 @@ export const focusLPs: LPFocus[] = [
   { name: "BTC/USDC", protocol: "Hyperliquid", chain: "HyperEVM", thesis: "Flagship BTC pair on Hyperliquid. Low-correlation yield vs centralized perps.", tvl: "$180M" },
 ]
 
-// ─── Recent Trades (from the picks sheet) ──────────────
+// ─── Timeline (Slack + Skool + terminal posts) ─────────
+// The Home "Latest" tab is a time-ordered feed of everything the group posts:
+// announcements in the APU channel, Skool market updates, and terminal takes.
 
+export interface TimelinePost {
+  id: string
+  source: 'slack' | 'skool' | 'terminal'
+  channel: string
+  author: string
+  text: string
+  timestamp: number
+  kind: 'announcement' | 'market-update' | 'take' | 'content'
+  tickers: string[]
+  tags: string[]
+}
+
+export const timelinePosts: TimelinePost[] = [
+  {
+    id: 'tl1', source: 'slack', channel: 'APU Group', author: 'Kyle', kind: 'announcement',
+    text: 'Reminder: the altcoin picks sheet is refreshed every Monday. If you are adding a name, put the invalidation level next to it so we can track it.',
+    timestamp: Date.now() - 1000 * 60 * 25, tickers: [], tags: ['process'],
+  },
+  {
+    id: 'tl2', source: 'skool', channel: 'Market Update', author: 'solge', kind: 'market-update',
+    text: 'Market open brief: $BTC holding $58k, $VVV down 8% on profit-taking after the Black Friday run. $HYPE showing resilience, $NVDA continues its slide.',
+    timestamp: Date.now() - 1000 * 60 * 45, tickers: ['BTC', 'VVV', 'HYPE', 'NVDA'], tags: ['daily', 'macro'],
+  },
+  {
+    id: 'tl3', source: 'terminal', channel: 'Alpha', author: 'Keegan', kind: 'take',
+    text: '$NBIS under $80 for the $120 target. The Nasdaq-100 line at $97 is the level that matters this week.',
+    timestamp: Date.now() - 1000 * 60 * 90, tickers: ['NBIS'], tags: ['trading', 'ai'],
+  },
+  {
+    id: 'tl4', source: 'skool', channel: 'Market Update', author: 'DeFi Mo', kind: 'market-update',
+    text: '$HYPE is capturing ~40% of perp DEX volume. Watch open interest and fee generation; $SOL keeps losing share in perps.',
+    timestamp: Date.now() - 1000 * 60 * 60 * 4, tickers: ['HYPE', 'SOL'], tags: ['defi', 'research'],
+  },
+  {
+    id: 'tl5', source: 'slack', channel: 'APU Group', author: 'Joni', kind: 'announcement',
+    text: 'I am posting the privacy basket write-up tonight. $ZEC and $XMR both in it — feedback welcome before I put it on Skool.',
+    timestamp: Date.now() - 1000 * 60 * 60 * 7, tickers: ['ZEC', 'XMR'], tags: ['privacy'],
+  },
+  {
+    id: 'tl6', source: 'skool', channel: 'Classroom', author: 'solge', kind: 'content',
+    text: 'New lesson up: Position sizing and risk management. The 1% rule, Kelly sizing, and where to put stops.',
+    timestamp: Date.now() - 1000 * 60 * 60 * 26, tickers: [], tags: ['lesson', 'risk'],
+  },
+  {
+    id: 'tl7', source: 'skool', channel: 'Market Update', author: 'Keegan', kind: 'market-update',
+    text: 'Semis down 40% in five months. The 2000 crash took seven months to fall that far. Not catching the knife on $NVDA.',
+    timestamp: Date.now() - 1000 * 60 * 60 * 30, tickers: ['NVDA'], tags: ['technical', 'semis'],
+  },
+  {
+    id: 'tl8', source: 'terminal', channel: 'Alpha', author: 'DeFi Mo', kind: 'take',
+    text: '$HYPE/$SOL pair trade is widening — dispersion opening as capital concentrates in the top names. Long $HYPE, short $SOL.',
+    timestamp: Date.now() - 1000 * 60 * 60 * 50, tickers: ['HYPE', 'SOL'], tags: ['perps', 'trading'],
+  },
+]
+
+// ─── Recent Trades (from the picks sheet) ──────────────
 export const seedTrades: Trade[] = [
   { id: 'tr1', ticker: 'HYPE', coach: 'solge', action: 'long', price: 62.10, timestamp: Date.now() - 3600000 * 5, source: 'pick-sheet' },
   { id: 'tr2', ticker: 'VVV', coach: 'Keegan', action: 'tp', price: 24.80, timestamp: Date.now() - 86400000, source: 'pick-sheet' },

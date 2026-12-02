@@ -13,6 +13,7 @@ import type { FocusCoin, Take, Trade, TradeExtraAction } from '@/lib/types'
 import Link from 'next/link'
 import { useState, useCallback, type ReactNode } from 'react'
 import SectionShell from '@/components/SectionShell'
+import GrabButton from '@/components/GrabButton'
 import {
   Plus, TrendingUp, TrendingDown, Minus, Wallet, Target, Layers,
   GripVertical, RefreshCw, Pencil, Check, X, Trash2, Activity, MessageSquarePlus,
@@ -700,6 +701,16 @@ export default function LeftSidebar() {
                       <span className={`text-[9px] ${getChangeColor(live.change24h)}`}>{formatChange(live.change24h)}</span>
                     </div>
                   )}
+                  <GrabButton
+                    className="mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                    quote={{
+                      kind: 'pick',
+                      title: `$${coin.ticker} — ${coin.action}`,
+                      body: coin.reasoning,
+                      ticker: coin.ticker,
+                      meta: `${view === 'week' ? 'Altcoin picks · this week' : 'Altcoin picks · long term'} · ${coin.allocation}% allocation`,
+                    }}
+                  />
                 </div>
               )
             })}
@@ -715,7 +726,7 @@ export default function LeftSidebar() {
             {focusLPs.slice(0, 5).map(lp => (
               <div
                 key={lp.name}
-                className="px-1.5 py-1 rounded bg-[#111118] border border-[#1e1e2a] hover:border-[#2a2a3a] transition-colors"
+                className="group px-1.5 py-1 rounded bg-[#111118] border border-[#1e1e2a] hover:border-[#2a2a3a] transition-colors"
                 title={lp.thesis}
               >
                 <span className="text-[11px] font-semibold text-[#e2e8f0] block truncate">{lp.name}</span>
@@ -724,6 +735,15 @@ export default function LeftSidebar() {
                   <span className="truncate">{lp.protocol}</span>
                   <span>{lp.tvl}</span>
                 </div>
+                <GrabButton
+                  className="mt-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                  quote={{
+                    kind: 'lp',
+                    title: `${lp.name} · ${lp.protocol}`,
+                    body: lp.thesis,
+                    meta: `${lp.chain} · TVL ${lp.tvl}`,
+                  }}
+                />
               </div>
             ))}
           </div>
@@ -853,12 +873,24 @@ export default function LeftSidebar() {
                     <span className="truncate">{take.text.slice(0, 56)}…</span>
                     <span className="shrink-0 ml-1">{formatTimeAgo(take.timestamp)}</span>
                   </div>
-                  {take.priceAtTake && (
-                    <div className="flex items-center gap-2 text-[9px] text-[#4a4a5a] mt-0.5">
-                      <span>@ ${formatPrice(take.priceAtTake)}</span>
-                      {take.currentPrice && <span>now ${formatPrice(take.currentPrice)}</span>}
-                    </div>
-                  )}
+                  <div className="flex items-center justify-between mt-0.5">
+                    {take.priceAtTake ? (
+                      <div className="flex items-center gap-2 text-[9px] text-[#4a4a5a]">
+                        <span>@ ${formatPrice(take.priceAtTake)}</span>
+                        {take.currentPrice && <span>now ${formatPrice(take.currentPrice)}</span>}
+                      </div>
+                    ) : <span />}
+                    <GrabButton
+                      className="opacity-0 group-hover:opacity-100 transition-opacity"
+                      quote={{
+                        kind: 'take',
+                        title: `${take.coach} on $${take.ticker || 'market'}`,
+                        body: take.text,
+                        ticker: take.ticker,
+                        meta: take.priceAtTake ? `Entry $${formatPrice(take.priceAtTake)} · ${formatTimeAgo(take.timestamp)}` : formatTimeAgo(take.timestamp),
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>

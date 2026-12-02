@@ -1,12 +1,13 @@
 'use client'
 
-import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
 import { chatMessages, coaches } from '@/lib/data'
 import { useCoach } from '@/lib/store'
+import { useQuote, clearQuote } from '@/lib/quote'
+import { QuotedCard } from '@/components/GrabButton'
 import { formatTimeAgo } from '@/lib/utils'
 import { useState } from 'react'
-import { Send, Hash, MessageSquare, ThumbsUp, Reply, Lock, CheckCircle, AlertTriangle, Sparkles, Eye, X } from 'lucide-react'
+import { Send, Hash, MessageSquare, ThumbsUp, Reply, Lock, CheckCircle, AlertTriangle, Sparkles, Eye, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 
 const chatRooms = [
   { id: 'global', name: 'Global chat', active: true, desc: '299 members, 13 online' },
@@ -18,10 +19,13 @@ const chatRooms = [
 
 export default function SocialPage() {
   const coach = useCoach()
+  const quote = useQuote()
   const [newMessage, setNewMessage] = useState('')
   const [activeRoom, setActiveRoom] = useState('global')
   const [pitchDraft, setPitchDraft] = useState('')
   const [showPitchForm, setShowPitchForm] = useState(false)
+  const [roomsOpen, setRoomsOpen] = useState(true)
+  const [posted, setPosted] = useState<{ id: string; text: string; quoteTitle?: string }[]>([])
 
   const coachesMessages = [
     { id: 'cm1', coach: 'solge', text: 'VVV Black Friday numbers look good. Anyone seeing anything weird in the burn data?', timestamp: Date.now() - 600000 },
@@ -62,45 +66,68 @@ export default function SocialPage() {
 
   const currentRoom = chatRooms.find(r => r.id === activeRoom) || chatRooms[0]
 
+  const submitMessage = () => {
+    if (!newMessage.trim()) return
+    setPosted(prev => [
+      { id: `local-${Date.now()}`, text: newMessage.trim(), quoteTitle: quote?.title },
+      ...prev,
+    ])
+    setNewMessage('')
+    clearQuote()
+  }
+
   return (
     <div className="flex h-[calc(100vh-48px)]">
-      <LeftSidebar />
-      <div className="flex-1 flex">
-        {/* Chat Rooms Sidebar */}
-        <div className="w-64 min-w-0 border-r border-[#1e1e2a] bg-[#0a0a0f] p-3">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">Chats</h3>
-          </div>
-          <div className="space-y-0.5">
-            {chatRooms.map(room => (
+      <div className="flex-1 flex min-w-0">
+        {/* Chat Rooms Sidebar — collapsible so the chat takes the full width */}
+        {roomsOpen && (
+          <div className="w-56 min-w-0 border-r border-[#1e1e2a] bg-[#0a0a0f] p-3">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748b]">Chats</h3>
               <button
-                key={room.id}
-                onClick={() => setActiveRoom(room.id)}
-                className={`w-full text-left px-2 py-2 rounded-md text-sm transition-colors ${
-                  activeRoom === room.id
-                    ? 'bg-[#1e1e2a] text-[#e2e8f0]'
-                    : 'text-[#64748b] hover:bg-[#16161f] hover:text-[#e2e8f0]'
-                }`}
+                onClick={() => setRoomsOpen(false)}
+                className="text-[#64748b] hover:text-[#e2e8f0] p-0.5"
+                title="Hide chat list"
               >
-                <div className="flex items-center gap-2">
-                  {room.private ? <Lock size={14} className="text-indigo-400" /> : <Hash size={14} />}
-                  <span>{room.name}</span>
-                  {room.private && <span className="text-[10px] text-indigo-400 flex items-center"><Lock size={8} /></span>}
-                </div>
-                <p className="text-[10px] text-[#4a4a5a] mt-0.5 ml-6">{room.desc}</p>
+                <PanelLeftClose size={13} />
               </button>
-            ))}
+            </div>
+            <div className="space-y-0.5">
+              {chatRooms.map(room => (
+                <button
+                  key={room.id}
+                  onClick={() => setActiveRoom(room.id)}
+                  className={`w-full text-left px-2 py-2 rounded-md text-sm transition-colors ${
+                    activeRoom === room.id
+                      ? 'bg-[#1e1e2a] text-[#e2e8f0]'
+                      : 'text-[#64748b] hover:bg-[#16161f] hover:text-[#e2e8f0]'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {room.private ? <Lock size={14} className="text-indigo-400" /> : <Hash size={14} />}
+                    <span>{room.name}</span>
+                  </div>
+                  <p className="text-[10px] text-[#4a4a5a] mt-0.5 ml-6">{room.desc}</p>
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="mt-4">
-            <button className="text-xs text-[#6366f1] hover:text-indigo-400 px-2">Inactive chats</button>
-          </div>
-        </div>
+        )}
 
         {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           <div className="p-3 border-b border-[#1e1e2a] bg-[#0a0a0f]">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-medium flex items-center gap-2">
+                {!roomsOpen && (
+                  <button
+                    onClick={() => setRoomsOpen(true)}
+                    className="text-[#64748b] hover:text-[#e2e8f0] p-0.5"
+                    title="Show chat list"
+                  >
+                    <PanelLeftOpen size={15} />
+                  </button>
+                )}
                 {currentRoom.private ? <Lock size={16} className="text-indigo-400" /> : <Hash size={16} className="text-[#64748b]" />}
                 {currentRoom.name}
                 {currentRoom.private && <span className="text-[10px] text-indigo-400 bg-indigo-500/10 px-1.5 py-0.5 rounded">Private</span>}
@@ -180,13 +207,38 @@ export default function SocialPage() {
           {activeRoom !== 'ai-reviews' && (
             <>
               <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {/* Messages posted from this session (with quotes) */}
+                {posted
+                  .filter(m => activeRoom === 'global')
+                  .map(msg => (
+                    <div key={msg.id} className="group">
+                      <div className="flex items-start gap-2">
+                        <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
+                          {coach ? coach.slice(0, 2).toUpperCase() : 'ME'}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">{coach ?? 'You'}</span>
+                            <span className="text-xs text-[#64748b]">just now</span>
+                          </div>
+                          {msg.quoteTitle && (
+                            <div className="mt-1 pl-2 border-l-2 border-indigo-500/40 text-[11px] text-[#64748b]">
+                              Quoting: {msg.quoteTitle}
+                            </div>
+                          )}
+                          <p className="text-sm text-[#c8d0da] mt-0.5">{msg.text}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+
                 {(activeRoom === 'coaches' ? coachesMessages : chatMessages).map(msg => {
-                  const coach = coaches.find(c => c.name === msg.coach)
+                  const msgCoach = coaches.find(c => c.name === msg.coach)
                   return (
                     <div key={msg.id} className="group">
                       <div className="flex items-start gap-2">
                         <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-                          {coach?.avatar || '?'}
+                          {msgCoach?.avatar || '?'}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
@@ -220,23 +272,18 @@ export default function SocialPage() {
 
               {/* Message Input */}
               <div className="p-3 border-t border-[#1e1e2a] bg-[#0a0a0f]">
+                {quote && <QuotedCard quote={quote} onRemove={clearQuote} />}
                 <div className="flex items-center gap-2 bg-[#111118] border border-[#1e1e2a] rounded-lg px-3 py-2">
                   <input
                     type="text"
-                    placeholder={activeRoom === 'coaches' ? "Message the team..." : "Write to the room…"}
+                    placeholder={quote ? `Ask about ${quote.ticker ? '$' + quote.ticker : 'this'}…` : (activeRoom === 'coaches' ? "Message the team..." : "Write to the room…")}
                     value={newMessage}
                     onChange={e => setNewMessage(e.target.value)}
                     className="flex-1 bg-transparent text-sm text-[#e2e8f0] placeholder-[#64748b] focus:outline-none"
-                    onKeyDown={e => {
-                      if (e.key === 'Enter' && newMessage.trim()) {
-                        setNewMessage('')
-                      }
-                    }}
+                    onKeyDown={e => { if (e.key === 'Enter') submitMessage() }}
                   />
                   <button
-                    onClick={() => {
-                      if (newMessage.trim()) setNewMessage('')
-                    }}
+                    onClick={submitMessage}
                     className="p-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white transition-colors"
                   >
                     <Send size={14} />

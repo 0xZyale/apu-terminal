@@ -8,6 +8,8 @@ import { formatTimeAgo } from '@/lib/utils'
 import { TrendingUp, MessageSquare, Search, ArrowUpRight, Tag, Plus, X } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import GrabButton from '@/components/GrabButton'
+import TickerText from '@/components/TickerText'
 
 const filterTypes = ['All', 'Pitch', 'Position', 'Research', 'Alpha']
 
@@ -145,7 +147,7 @@ export default function AlphaPage() {
                     <MessageSquare size={14} />
                   </Link>
                 </div>
-                <p className="text-sm text-[#c8d0da] leading-relaxed">{take.text}</p>
+                <p className="text-sm text-[#c8d0da] leading-relaxed"><TickerText text={take.text} /></p>
 
                 {/* Price at take + P&L since */}
                 {take.priceAtTake !== undefined && (
@@ -198,6 +200,15 @@ export default function AlphaPage() {
                   <button className="flex items-center gap-1 hover:text-[#e2e8f0] transition-colors ml-auto">
                     Share as image
                   </button>
+                  <GrabButton
+                    quote={{
+                      kind: 'take',
+                      title: `${take.coach} on $${take.ticker || 'market'}`,
+                      body: take.text,
+                      ticker: take.ticker,
+                      meta: take.priceAtTake ? `Entry $${take.priceAtTake.toLocaleString()} · ${formatTimeAgo(take.timestamp)}` : formatTimeAgo(take.timestamp),
+                    }}
+                  />
                 </div>
               </div>
             )

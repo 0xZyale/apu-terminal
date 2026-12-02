@@ -8,6 +8,7 @@ import { Search, TrendingUp, TrendingDown, Minus, Plus, X, MessageSquare, Loader
 import Link from 'next/link'
 import type { WatchlistItem } from '@/lib/types'
 import SectionShell from '@/components/SectionShell'
+import GrabButton from '@/components/GrabButton'
 import { useCoach } from '@/lib/store'
 import { useSiteSettings, useEditMode, patchSettings, type RightSection } from '@/lib/site'
 
@@ -387,6 +388,18 @@ export default function RightSidebar() {
                       </button>
                     </div>
                   )}
+                  <div className="mt-2 pt-2 border-t border-[#1e1e2a] flex items-center justify-between">
+                    <span className="text-[10px] text-[#4a4a5a]">{item.name}</span>
+                    <GrabButton
+                      quote={{
+                        kind: 'watchlist',
+                        title: `$${item.ticker} · ${item.name}`,
+                        body: item.latestNote,
+                        ticker: item.ticker,
+                        meta: item.price > 0 ? `$${formatPrice(item.price)} · ${formatChange(item.change24h)}` : undefined,
+                      }}
+                    />
+                  </div>
                 </div>
               )}
             </div>
