@@ -1,6 +1,6 @@
 // Data types and mock data for APU Terminal
 
-import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus, Lesson, Trade, Resource } from './types'
+import type { Position, Take, ChatMessage, Coach, ResearchArticle, WatchlistItem, BugReport, FocusCoin, LPFocus, Lesson, Trade, Resource, SkoolPost } from './types'
 
 // ─── Mock Coaches ───────────────────────────────────────
 
@@ -472,6 +472,130 @@ The highest-conviction AI x Crypto plays combine real revenue, strong tokenomics
     readTime: '14 min',
     tags: ['ai', 'crypto', 'thesis', 'advanced'],
     author: 'solge',
+  },
+]
+
+// ─── Skool Posts (last 2 per coach) ────────────────────
+// Each coach: Joni (curious J), solge, DeFi Mo (mo), James (James porter)
+// Categories: defi, altcoins, guides, market-update, general
+// Labels are derived from the category.
+
+export const skoolCoachPosts: SkoolPost[] = [
+  // ─── solge ───────────────────────────────────────────
+  {
+    id: 'sk-solge-1',
+    title: 'Venice Black Friday Burn Analysis — Records Across the Board',
+    summary: 'Black Friday drove record signups and VVV token burn. Kyle reported 2.3M new signups in 72 hours, with $4.2M in fees burned. Network effects accelerating — this changes the AI inference landscape.',
+    content: `## Venice Black Friday — The Numbers\n\nKyle just dropped the Black Friday post in the APU group. The headline: **2.3 million new signups** over the 72-hour event, driving **$4.2M in VVV burn**.\n\n### Why This Matters\n\n- Previous monthly burn averaged $800k. This weekend did 5x that.\n- Signup surge = expanded user base for the inference layer.\n- Burn accelerating: at this rate, annualized burn exceeds \n\n### Our Take\n\nHold your core position. Don't chase the pop — the weekend move is already priced in. Watch for the weekly burn report Wednesday.\n\n### Key Levels\n- Support: $22.50 (previous resistance)\n- Resistance: $26.00 (ATH zone)\n- Invalidation: Weekly close below $20.00`,
+    author: 'solge',
+    authorName: 'solge',
+    category: 'altcoins',
+    tickers: ['VVV'],
+    tags: ['venice', 'burn', 'black-friday', 'altcoins'],
+    date: '1 Dec 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 3,
+    skoolUrl: 'https://www.skool.com/altcoinpro/venice-bf-burn',
+  },
+  {
+    id: 'sk-solge-2',
+    title: 'Market Structure: Identifying Wyckoff Accumulation in Crypto',
+    summary: 'Step-by-step guide to reading Wyckoff accumulation schematics on lower-timeframe crypto charts. How smart money builds positions before a markup phase.',
+    content: `## Wyckoff Accumulation in Crypto\n\nWyckoff accumulation follows a predictable schematic. Here's how to spot it on your crypto charts.\n\n### Phase A — Supply Line\n- Selling climax (SC) — high volume, wide spread\n- Automatic rally (AR) — price bounces off the low\n- Secondary test (ST) — lower volume retest of the low\n\n### Phase B — Building a Cause\n- Price ranges between SC low and AR high\n- Multiple tests of support with declining volume\n- "Upthrust after distribution" fails — the trap for late shorts\n\n### Phase C — The Spring\n- A final shakeout below the range (this is where stops get hunted)\n- Springs are short-lived — 1-3 candles max\n- Immediate recovery back into the range\n\n### Phase D — The Markup Begins\n- Volume expands, price breaks above the range\n- Last point of support (LPS) — the pullback that doesn't retest the low\n\n### Phase E — Markup\n- Price trends upward in a series of higher highs and higher lows\n- Volume confirms: expanding on up candles, contracting on pullbacks\n\n## Practical Example\n\nLook at $HYPE on the 4H chart right now — we're in Phase B/C. The spring is likely coming this week before the next leg up.`,
+    author: 'solge',
+    authorName: 'solge',
+    category: 'guides',
+    tickers: ['HYPE'],
+    tags: ['wyckoff', 'accumulation', 'market-structure', 'guides'],
+    date: '30 Nov 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 28,
+    skoolUrl: 'https://www.skool.com/altcoinpro/wyckoff-crypto',
+  },
+  // ─── DeFi Mo ──────────────────────────────────────────
+  {
+    id: 'sk-mo-1',
+    title: 'DeFi Deep Dive: Perp DEX Market Share — Q4 2026 Update',
+    summary: 'Hyperliquid capturing 40% of perp DEX volume while dYdX and GMX lose ground. Open interest, fee generation, and validator set growth compared across the top 5 perp DEXs.',
+    content: `## Perp DEX Market Share — Q4 2026\n\n### The Landscape\n- **Hyperliquid**: 40% market share — up from 28% in Q3\n- **dYdX**: 22% — down from 30%\n- **GMX**: 15% — stable\n- **Aevo**: 12% — growing\n- **Vertex**: 11% — declining\n\n### Why HYPE Is Winning\n\n1. **Buyback mechanics** — 100% of fees go to buy & burn HYPE\n2. **Lower fees** — 0.01% maker, 0.05% taker vs. 0.02%/0.07% on dYdX\n3. **Better UX** — No wallet popups for one-click trading\n\n### Key Metrics to Watch\n\n- **Open interest**: Currently $8.2B (ATH was $9.1B)\n- **Daily volume**: $12-15B range\n- **Fee generation**: $1.2M/day — $438M annualized\n\n### Our Positioning\n\nWe're overweight HYPE for a reason. The structural bid from buybacks plus growing market share makes this the best risk/reward in crypto right now. Our core position stays.`,
+    author: 'DeFi Mo',
+    authorName: 'DeFi Mo',
+    category: 'defi',
+    tickers: ['HYPE', 'SOL'],
+    tags: ['defi', 'perps', 'market-share', 'hyperliquid'],
+    date: '1 Dec 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 6,
+    skoolUrl: 'https://www.skool.com/altcoinpro/perp-dex-market-share',
+  },
+  {
+    id: 'sk-mo-2',
+    title: 'Liquidity Provision Strategy: Concentrated Ranges in a Volatile Market',
+    summary: 'How to set up concentrated liquidity positions that survive volatility without getting dumped on. Range selection, fee tier choice, and rebalancing cadence.',
+    content: `## Concentrated LP Strategy for Volatile Markets\n\n### The Problem\n\nStandard Uniswap V3 ranges are too tight for current volatility. One 15% move and you're fully in one token.\n\n### Our Approach\n\n**1. Wider-than-comfortable ranges**\n- Tight range: ±5% → too risky in this environment\n- Our range: ±15-20% → captures 80% of fee volume while surviving most swings\n\n**2. Fee tier selection**\n- Stable pairs (USDC/USDT): 0.01%\n- Major pairs (ETH/USDC): 0.05%\n- Alt pairs (VVV/ETH): 0.30% — higher fee compensates for IL risk\n\n**3. Rebalancing cadence**\n- Once a week minimum\n- Rebalance when one side exceeds 70% of the position\n- Move to post-volatility ranges after a large move\n\n### Current LP Positions\n\n- HYPE/USDC on Hyperliquid: $340M TVL — deepest liquidity, lowest risk\n- VVV/ETH on Uniswap: $28M TVL — tight range, high fee capture\n- SOL/USDC on Jupiter: $210M TVL — capital-efficient\n\nStay within these parameters and your LP positions will outperform simple holding.`,
+    author: 'DeFi Mo',
+    authorName: 'DeFi Mo',
+    category: 'defi',
+    tickers: ['VVV', 'HYPE', 'SOL', 'ETH'],
+    tags: ['defi', 'liquidity', 'lps', 'strategy'],
+    date: '29 Nov 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 50,
+    skoolUrl: 'https://www.skool.com/altcoinpro/concentrated-lp-strategy',
+  },
+  // ─── Joni ──────────────────────────────────────────────
+  {
+    id: 'sk-joni-1',
+    title: 'Privacy Crypto: The Quantum Catalyst Thesis',
+    summary: 'Why quantum computing fears could be the biggest catalyst for privacy coins (ZEC, XMR) since their inception. How to position and what to watch.',
+    content: `## The Quantum Catalyst for Privacy Coins\n\n### The Thesis\n\nAs quantum computing advances, the market will increasingly value privacy-preserving crypto assets. Here's why:\n\n**1. Quantum threat = privacy need**\n- In a world where quantum computers can break existing encryption, privacy coins that use quantum-resistant cryptography become the only safe haven.\n- This isn't a 2027 problem — it's a sentiment shift that's already starting.\n\n**2. Zcash: Best positioned**\n- zk-SNARKs technology is fundamentally quantum-resistant\n- Active development on FROST (Flexible Round-Optimized Schnorr Threshold signatures)\n- Small market cap ($12.5B) leaves massive room for upside\n\n**3. Monero: The purest play**\n- Ring signatures and stealth addresses provide strong privacy\n- More decentralized than ZEC (no trusted setup)\n- But: larger cap, slower development pace\n\n### Portfolio Allocation\n\n- 5-10% in ZEC as a core privacy position\n- 3-5% in XMR as a satellite position\n- Both are asymmetric bets — small allocation, massive upside\n\nWe're long both and adding on dips.`,
+    author: 'Joni',
+    authorName: 'Joni (curious J)',
+    category: 'altcoins',
+    tickers: ['ZEC', 'XMR'],
+    tags: ['privacy', 'quantum', 'altcoins', 'zec', 'xmr'],
+    date: '1 Dec 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 10,
+    skoolUrl: 'https://www.skool.com/altcoinpro/privacy-quantum-thesis',
+  },
+  {
+    id: 'sk-joni-2',
+    title: 'Risk Management for Bear Markets: The 1% Rule in Practice',
+    summary: 'Applying the 1% risk management rule during prolonged downtrends. Position sizing adjustments, stop placement, and when to go to cash.',
+    content: `## Risk Management in Bear Markets\n\n### Why the 1% Rule Matters More Now\n\nIn a bull market, you can afford to be loose with risk. In a bear market, one bad trade can take months to recover from. The 1% rule becomes your lifeline.\n\n### The 1% Rule\n\nNever risk more than 1% of your total portfolio on **any single trade**.\n\n**Formula**: Position Size = (Account × 1%) ÷ (Entry − Stop Loss)\n\n**Example**: $100k account, BUY BTC at $60k, stop at $57k\nPosition = ($100k × 1%) ÷ ($60k − $57k) = $1,000 ÷ $3,000 = **0.33 BTC**\n\n### Bear Market Adjustments\n\n1. **Reduce position sizes by 50%** — If you'd normally risk 1%, risk 0.5%\n2. **Tighter stops** — 5-8% instead of 10-15%\n3. **Fewer positions** — Max 3-4 open positions vs. 6-8 in a bull market\n4. **Higher cash allocation** — 20-30% minimum\n\n### When to Go to Cash\n\n- After 3 consecutive losses: pause and review\n- If total drawdown exceeds 15%: reduce to 50% cash\n- If total drawdown exceeds 25%: 100% cash — wait for the market to come to you\n\n### The Discipline\n\nThe hardest part of bear market risk management isn't the math — it's the discipline to follow it. Set your stops when you enter, not when you're in pain.`,
+    author: 'Joni',
+    authorName: 'Joni (curious J)',
+    category: 'guides',
+    tickers: ['BTC'],
+    tags: ['risk-management', 'bear-market', 'guides', 'position-sizing'],
+    date: '28 Nov 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 72,
+    skoolUrl: 'https://www.skool.com/altcoinpro/risk-management-bear',
+  },
+  // ─── James ─────────────────────────────────────────────
+  {
+    id: 'sk-james-1',
+    title: 'Macro Outlook: What the Fixed Income Market Is Telling Us',
+    summary: 'Treasury yield curve movements and their implications for crypto. The 2-10 spread, real rates, and how institutional flows are positioning heading into 2027.',
+    content: `## Macro Outlook — Dec 2026\n\n### The Fixed Income Signal\n\nThe 2-10 Treasury spread has been telling us something important. Here's what it says:\n\n**Current state**:\n- 2-Year: 4.15%\n- 10-Year: 4.35%\n- Spread: +20bp (positive, but near inversion)\n\n### What This Means for Crypto\n\n1. **Real rates are still high** — This caps speculative asset valuations. We won't see a full crypto bull market until real rates fall significantly.\n\n2. **Institutional positioning** — Large macro funds are still underweight crypto. They're waiting for either:\n   - A rate cut cycle to begin, or\n   - A structural catalyst (ETF inflows, regulatory clarity)\n\n3. **When the pivot comes** — If rates drop 100bp, expect massive institutional rotation into crypto. The setup is similar to late 2020.\n\n### Our Strategy\n\n- Stay invested but don't get aggressive\n- Keep 15-20% cash ready for when the pivot happens\n- Focus on high-conviction names that survive any macro environment\n\nBTC as macro hedge, HYPE and VVV as growth plays. Don't try to time the macro pivot — just be ready when it comes.`,
+    author: 'James',
+    authorName: 'James Porter',
+    category: 'market-update',
+    tickers: ['BTC', 'HYPE', 'VVV'],
+    tags: ['macro', 'treasury', 'rates', 'market-update'],
+    date: '30 Nov 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 20,
+    skoolUrl: 'https://www.skool.com/altcoinpro/macro-outlook-dec',
+  },
+  {
+    id: 'sk-james-2',
+    title: 'Asset Allocation Framework for Crypto Native Portfolios',
+    summary: 'A comprehensive framework for allocating across crypto asset classes: L1s, DeFi, AI, privacy, and stablecoin yields. Risk-adjusted weighting approach.',
+    content: `## Crypto Asset Allocation Framework\n\n### The Core Question\n\nHow do you build a portfolio that survives bear markets and compounds in bull markets?\n\n### Our Allocation Framework\n\n**40-50%**: Core positions (high conviction, long time horizon)\n- BTC ($BTC) — macro hedge\n- HYPE ($HYPE) — strongest risk/reward in DeFi\n- VVV ($VVV) — AI inference layer leader\n\n**20-30%**: Mid-cap opportunities\n- NBIS ($NBIS) — Nasdaq-100 retention play\n- ZEC ($ZEC) — asymmetric privacy bet\n\n**10-20%**: Yield and LP positions\n- HYPE/USDC on Hyperliquid\n- VVV/ETH on Uniswap\n\n**10-20%**: Cash\n- Ready for the macro pivot\n- Dry powder for opportunities\n\n### Rebalancing\n\n- Quarterly rebalance for core positions\n- Monthly for yield positions\n- Rebalance into weakness (not out of strength)\n\nThe best investors don't try to time the market — they build a framework that works in any market and stick to it.`,
+    author: 'James',
+    authorName: 'James Porter',
+    category: 'guides',
+    tickers: ['BTC', 'HYPE', 'VVV', 'NBIS', 'ZEC', 'ETH'],
+    tags: ['allocation', 'portfolio', 'guides', 'framework'],
+    date: '27 Nov 2026',
+    timestamp: Date.now() - 1000 * 60 * 60 * 96,
+    skoolUrl: 'https://www.skool.com/altcoinpro/crypto-allocation-framework',
   },
 ]
 

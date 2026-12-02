@@ -4,7 +4,9 @@ import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
 import TickerText from '@/components/TickerText'
 import GrabButton from '@/components/GrabButton'
-import { timelinePosts, coaches, positions, researchArticles, lessons, type TimelinePost } from '@/lib/data'
+import SkoolPostsFeed from '@/components/SkoolPostsFeed'
+import SkoolViewer from '@/components/SkoolViewer'
+import { timelinePosts, coaches, positions, researchArticles, lessons, skoolCoachPosts, type TimelinePost } from '@/lib/data'
 import { formatTimeAgo, formatChange, getChangeColor, formatUSD } from '@/lib/utils'
 import {
   TrendingUp, ArrowUpRight, Search, Hash, BookOpen, MessageCircle,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useMemo } from 'react'
+import type { SkoolPost } from '@/lib/types'
 
 const sourceStyles: Record<TimelinePost['source'], { label: string; cls: string; icon: typeof Hash }> = {
   slack: { label: 'Slack', cls: 'bg-indigo-500/20 text-indigo-300', icon: MessageCircle },
@@ -98,6 +101,23 @@ export default function HomePage() {
   const [toDate, setToDate] = useState('')
   const [showFilters, setShowFilters] = useState(false)
   const [onlyMarketUpdates, setOnlyMarketUpdates] = useState(false)
+  const [activeSkoolPost, setActiveSkoolPost] = useState<SkoolPost | null>(null)
+  const [skoolMinimized, setSkoolMinimized] = useState(false)
+
+  const filteredSkool = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return skoolCoachPosts
+      .filter(p => {
+        if (coachFilter && p.author !== coachFilter) return false
+        if (q) {
+          const hay = `${p.title} ${p.summary} ${p.authorName} ${p.tickers.join(' ')} ${p.tags.join(' ')}`.toLowerCase()
+          if (!hay.includes(q)) return false
+        }
+        return true
+      })
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 8)
+  }, [coachFilter, search])
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -258,6 +278,25 @@ export default function HomePage() {
               )}
             </div>
 
+            {/* Skool posts — last 2 per coach */}
+            <div className="p-4 pb-0">
+              <div className="flex items-center justify-between mb-2">
+                <h2 className="text-sm font-medium flex items-center gap-1.5">
+                  <BookOpen size={14} className="text-green-500" /> Latest from Skool
+                </h2>
+                <span className="text-[10px] text-[#64748b]">
+                  {coachFilter ? `${coachFilter}'s posts` : 'Joni · solge · DeFi Mo · James'}
+                </span>
+              </div>
+              <SkoolPostsFeed
+                posts={filteredSkool}
+                onOpen={(post) => {
+                  setActiveSkoolPost(post)
+                  setSkoolMinimized(false)
+                }}
+              />
+            </div>
+
             {/* Timeline */}
             <div className="p-4 space-y-4">
               {grouped.length === 0 && (
@@ -409,7 +448,15 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-      <RightSidebar />
+      {activeSkoolPost && (
+        <SkoolViewer
+          post={activeSkoolPost}
+          minimized={skoolMinimized}
+          onMinimize={() => setSkoolMinimized(true)}
+          onClose={() => setActiveSkoolPost(null)}
+        />
+      )}
+      {!activeSkoolPost && <RightSidebar />}
     </div>
   )
 }

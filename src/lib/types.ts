@@ -159,6 +159,26 @@ export interface Resource {
   pinned: boolean
 }
 
+// ─── Skool Posts ────────────────────────────────────────
+
+export type SkoolCategory = 'defi' | 'altcoins' | 'guides' | 'market-update' | 'general'
+
+export interface SkoolPost {
+  id: string
+  title: string
+  summary: string
+  content: string              // full markdown-style content for inline viewer
+  author: string
+  authorName: string
+  category: SkoolCategory
+  tickers: string[]
+  tags: string[]
+  date: string                 // display date
+  timestamp: number
+  imageUrl?: string            // optional thumbnail
+  skoolUrl: string             // link to the actual Skool post
+}
+
 export interface BugReport {
   id: string
   title: string
