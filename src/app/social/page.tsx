@@ -6,8 +6,8 @@ import { useCoach } from '@/lib/store'
 import { useQuote, clearQuote } from '@/lib/quote'
 import { QuotedCard } from '@/components/GrabButton'
 import { formatTimeAgo } from '@/lib/utils'
-import { useState } from 'react'
-import { Send, Hash, MessageSquare, ThumbsUp, Reply, Lock, CheckCircle, AlertTriangle, Sparkles, Eye, X, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { useState, useEffect, useRef, useMemo } from 'react'
+import { Send, Hash, MessageSquare, ThumbsUp, Reply, Lock, CheckCircle, AlertTriangle, Sparkles, Eye, X, PanelLeftClose, PanelLeftOpen, AtSign, ArrowDown } from 'lucide-react'
 
 const chatRooms = [
   { id: 'global', name: 'Global chat', active: true, desc: '299 members, 13 online' },
@@ -26,6 +26,9 @@ export default function SocialPage() {
   const [showPitchForm, setShowPitchForm] = useState(false)
   const [roomsOpen, setRoomsOpen] = useState(true)
   const [posted, setPosted] = useState<{ id: string; text: string; quoteTitle?: string }[]>([])
+  const [lastReadTs, setLastReadTs] = useState<number>(() => Date.now() - 1000 * 60 * 30)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const mentionRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   const coachesMessages = [
     { id: 'cm1', coach: 'solge', text: 'VVV Black Friday numbers look good. Anyone seeing anything weird in the burn data?', timestamp: Date.now() - 600000 },
@@ -66,14 +69,69 @@ export default function SocialPage() {
 
   const currentRoom = chatRooms.find(r => r.id === activeRoom) || chatRooms[0]
 
+  // Messages oldest → newest so the latest sits at the bottom of the page.
+  const roomMessages = useMemo(() => {
+    const base = activeRoom === 'coaches' ? coachesMessages : chatMessages
+    const merged = [
+      ...base.map(m => ({
+        id: m.id,
+        coach: m.coach,
+        text: m.text,
+        timestamp: m.timestamp,
+        reactions: (m as { reactions?: { emoji: string; count: number }[] }).reactions || [],
+        replies: (m as { replies?: number }).replies || 0,
+        mine: false,
+        quoteTitle: undefined as string | undefined,
+      })),
+      ...posted
+        .filter(() => activeRoom === 'global')
+        .map(m => ({
+          id: m.id,
+          coach: coach ?? 'You',
+          text: m.text,
+          timestamp: Date.now(),
+          reactions: [] as { emoji: string; count: number }[],
+          replies: 0,
+          mine: true,
+          quoteTitle: m.quoteTitle,
+        })),
+    ]
+    return merged.sort((a, b) => a.timestamp - b.timestamp)
+  }, [activeRoom, posted, coach])
+
+  const isMention = (m: { text: string; mine: boolean; coach: string }) =>
+    Boolean(coach) && !m.mine && m.text.toLowerCase().includes(`@${String(coach).toLowerCase()}`)
+
+  const unreadMentions = roomMessages.filter(m => isMention(m) && m.timestamp > lastReadTs)
+
+  // Land at the newest message whenever you switch rooms.
+  useEffect(() => {
+    const el = scrollRef.current
+    if (el) el.scrollTop = el.scrollHeight
+  }, [activeRoom])
+
+  const jumpToMention = () => {
+    const first = unreadMentions[0]
+    if (!first) return
+    mentionRefs.current[first.id]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    setLastReadTs(Date.now())
+  }
+
+  const jumpToLatest = () => {
+    const el = scrollRef.current
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+  }
+
   const submitMessage = () => {
     if (!newMessage.trim()) return
     setPosted(prev => [
-      { id: `local-${Date.now()}`, text: newMessage.trim(), quoteTitle: quote?.title },
       ...prev,
+      { id: `local-${Date.now()}`, text: newMessage.trim(), quoteTitle: quote?.title },
     ])
     setNewMessage('')
     clearQuote()
+    setLastReadTs(Date.now())
+    requestAnimationFrame(() => jumpToLatest())
   }
 
   return (
@@ -206,20 +264,30 @@ export default function SocialPage() {
           {/* Regular chat area */}
           {activeRoom !== 'ai-reviews' && (
             <>
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                {/* Messages posted from this session (with quotes) */}
-                {posted
-                  .filter(m => activeRoom === 'global')
-                  .map(msg => (
-                    <div key={msg.id} className="group">
+              <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4">
+                {roomMessages.map(msg => {
+                  const msgCoach = coaches.find(c => c.name === msg.coach)
+                  const mention = isMention(msg)
+                  const unread = mention && msg.timestamp > lastReadTs
+                  return (
+                    <div
+                      key={msg.id}
+                      ref={el => { mentionRefs.current[msg.id] = el }}
+                      className={`group rounded-lg transition-colors ${unread ? 'bg-indigo-500/5 border-l-2 border-indigo-500 pl-3 -ml-1' : ''}`}
+                    >
                       <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-                          {coach ? coach.slice(0, 2).toUpperCase() : 'ME'}
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5 ${msg.mine ? 'bg-green-600' : 'bg-indigo-600'}`}>
+                          {msg.mine ? (coach ? coach.slice(0, 2).toUpperCase() : 'ME') : (msgCoach?.avatar || '?')}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium">{coach ?? 'You'}</span>
-                            <span className="text-xs text-[#64748b]">just now</span>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-medium">{msg.coach}</span>
+                            {mention && (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-medium flex items-center gap-0.5">
+                                <AtSign size={8} /> mentioned you
+                              </span>
+                            )}
+                            <span className="text-xs text-[#64748b]">{msg.mine ? 'just now' : formatTimeAgo(msg.timestamp)}</span>
                           </div>
                           {msg.quoteTitle && (
                             <div className="mt-1 pl-2 border-l-2 border-indigo-500/40 text-[11px] text-[#64748b]">
@@ -227,28 +295,9 @@ export default function SocialPage() {
                             </div>
                           )}
                           <p className="text-sm text-[#c8d0da] mt-0.5">{msg.text}</p>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                {(activeRoom === 'coaches' ? coachesMessages : chatMessages).map(msg => {
-                  const msgCoach = coaches.find(c => c.name === msg.coach)
-                  return (
-                    <div key={msg.id} className="group">
-                      <div className="flex items-start gap-2">
-                        <div className="w-6 h-6 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] font-bold shrink-0 mt-0.5">
-                          {msgCoach?.avatar || '?'}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium">{msg.coach}</span>
-                            <span className="text-xs text-[#64748b]">{formatTimeAgo(msg.timestamp)}</span>
-                          </div>
-                          <p className="text-sm text-[#c8d0da] mt-0.5">{msg.text}</p>
-                          {(msg as any).reactions && (msg as any).reactions.length > 0 && (
+                          {msg.reactions.length > 0 && (
                             <div className="flex items-center gap-1.5 mt-1">
-                              {((msg as any).reactions as { emoji: string; count: number }[]).map((r: { emoji: string; count: number }, i: number) => (
+                              {msg.reactions.map((r, i) => (
                                 <span key={i} className="text-xs bg-[#1e1e2a] px-1.5 py-0.5 rounded inline-flex items-center gap-1">
                                   {r.emoji} {r.count}
                                 </span>
@@ -260,7 +309,7 @@ export default function SocialPage() {
                               <ThumbsUp size={12} /> Like
                             </button>
                             <button className="text-xs text-[#64748b] hover:text-indigo-400 flex items-center gap-1">
-                              <Reply size={12} /> Reply {(msg as any).replies ? `(${(msg as any).replies})` : ''}
+                              <Reply size={12} /> Reply {msg.replies ? `(${msg.replies})` : ''}
                             </button>
                           </div>
                         </div>
@@ -269,6 +318,20 @@ export default function SocialPage() {
                   )
                 })}
               </div>
+
+              {/* Mention / latest jump bar */}
+              {(unreadMentions.length > 0) && (
+                <div className="px-3 -mt-1 pb-1 flex justify-end">
+                  <button
+                    onClick={jumpToMention}
+                    className="flex items-center gap-1.5 text-[11px] bg-indigo-600 text-white hover:bg-indigo-500 px-2.5 py-1.5 rounded-full shadow-lg transition-colors"
+                    title="Jump to the first mention you haven't seen"
+                  >
+                    <AtSign size={11} />
+                    {unreadMentions.length} mention{unreadMentions.length > 1 ? 's' : ''}
+                  </button>
+                </div>
+              )}
 
               {/* Message Input */}
               <div className="p-3 border-t border-[#1e1e2a] bg-[#0a0a0f]">

@@ -80,7 +80,7 @@ export default function SkoolPostsFeed({
           </div>
         )
       })}
-      <p className="text-[9px] text-[#3a3a4a] px-1">Last 2 posts per coach · click the link icon or card to read inline</p>
+      <p className="text-[9px] text-[#3a3a4a] px-1">Latest posts from each coach · click the link icon or card to read inline</p>
     </div>
   )
 }

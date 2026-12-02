@@ -2,22 +2,73 @@
 
 import LeftSidebar from '@/components/LeftSidebar'
 import RightSidebar from '@/components/RightSidebar'
-import { researchArticles } from '@/lib/data'
+import { researchReports } from '@/lib/data'
 import { useCoach, useResources, addResource, toggleResourcePin, removeResource } from '@/lib/store'
-import { useState, useRef } from 'react'
+import { useState, useRef, useMemo } from 'react'
 import {
-  BookOpen, Clock, User, ArrowRight, ExternalLink, Filter, MessageSquare, MessageCircle, RefreshCw,
-  FolderOpen, Plus, X, Pin, PinOff, Trash2, Upload, Link2, FileText, Check,
+  BookOpen, Clock, User, ExternalLink, MessageSquare, MessageCircle, RefreshCw,
+  FolderOpen, Plus, X, Pin, PinOff, Trash2, Upload, Link2, FileText, Check, Search,
+  ArrowLeft, Lock,
 } from 'lucide-react'
+import type { ResearchReport, ResearchBlock } from '@/lib/types'
 
 const MAX_UPLOAD = 1.5 * 1024 * 1024 // 1.5MB — stored in the browser for now
+
+const kindLabels: Record<ResearchReport['kind'], string> = {
+  'state-of-market': 'State of the Market',
+  xrp: 'XRP',
+  macro: 'Macro',
+  defi: 'DeFi',
+}
+
+// ─── Document renderer (Word-style) ────────────────────
+function DocBlock({ block }: { block: ResearchBlock }) {
+  switch (block.type) {
+    case 'heading':
+      return <h2 className="text-[22px] font-bold text-white mt-8 mb-3 leading-snug">{block.text}</h2>
+    case 'subheading':
+      return <h3 className="text-[16px] font-semibold text-[#e2e8f0] mt-6 mb-2">{block.text}</h3>
+    case 'paragraph':
+      return <p className="text-[15px] text-[#c8d0da] leading-[1.85] mb-4">{block.text}</p>
+    case 'bullets':
+      return (
+        <ul className="mb-4 space-y-2">
+          {(block.items || []).map((it, i) => (
+            <li key={i} className="flex items-start gap-2 text-[15px] text-[#c8d0da] leading-[1.8]">
+              <span className="text-indigo-400 mt-1.5 shrink-0">•</span>
+              <span>{it}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    case 'quote':
+      return (
+        <blockquote className="border-l-2 border-indigo-500/60 pl-4 my-5 text-[15px] italic text-[#94a3b8] leading-[1.8]">
+          {block.text}
+        </blockquote>
+      )
+    case 'image':
+      return (
+        <figure className="my-5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={block.imageUrl} alt={block.caption || ''} className="w-full rounded-lg border border-[#1e1e2a]" />
+          {block.caption && <figcaption className="text-[11px] text-[#4a4a5a] mt-1.5 text-center">{block.caption}</figcaption>}
+        </figure>
+      )
+    case 'divider':
+      return <div className="h-px bg-[#1e1e2a] my-6" />
+    default:
+      return null
+  }
+}
 
 export default function ResearchPage() {
   const coach = useCoach()
   const resources = useResources()
-  const [selectedArticle, setSelectedArticle] = useState<string | null>(null)
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'skool' | 'member'>('all')
   const [activeTab, setActiveTab] = useState<'articles' | 'market-updates' | 'resources'>('articles')
+  const [search, setSearch] = useState('')
+  const [kindFilter, setKindFilter] = useState<'all' | ResearchReport['kind']>('all')
+  const [openReport, setOpenReport] = useState<ResearchReport | null>(null)
 
   // Resource form (coaches only)
   const [showAddResource, setShowAddResource] = useState(false)
@@ -64,9 +115,17 @@ export default function ResearchPage() {
     setShowAddResource(false)
   }
 
-  const filtered = sourceFilter === 'all' 
-    ? researchArticles 
-    : researchArticles.filter(a => a.source === sourceFilter)
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase()
+    return researchReports
+      .filter(r => {
+        if (kindFilter !== 'all' && r.kind !== kindFilter) return false
+        if (!q) return true
+        const hay = `${r.title} ${r.subtitle || ''} ${r.summary} ${r.tags.join(' ')} ${r.authorName} ${JSON.stringify(r.blocks)}`.toLowerCase()
+        return hay.includes(q)
+      })
+      .sort((a, b) => b.timestamp - a.timestamp)
+  }, [search, kindFilter])
 
   const marketUpdates = [
     { id: 'mu1', source: 'Skool', title: 'Market Open Brief — 2 Dec 2026', summary: 'BTC holding $58k, VVV down 8% on profit-taking after Black Friday run. HYPE showing resilience. NVDA continues slide.', author: 'solge', time: '30 min ago', tags: ['daily', 'macro'] },
@@ -76,6 +135,69 @@ export default function ResearchPage() {
     { id: 'mu5', source: 'Skool', title: 'DeFi Deep Dive: Perp DEX Market Share', summary: 'Hyperliquid capturing 40% of perp DEX volume. dYdX losing ground. Key metrics to watch: open interest, fee generation, and validator set growth.', author: 'DeFi Mo', time: '8h ago', tags: ['defi', 'research'] },
   ]
 
+  // ─── Reader view ──────────────────────────────────────
+  if (openReport) {
+    const r = openReport
+    return (
+      <div className="flex h-[calc(100vh-48px)]">
+        <LeftSidebar />
+        <div className="flex-1 overflow-y-auto">
+          <div className="border-b border-[#1e1e2a] px-4 py-2.5 sticky top-0 bg-[#0a0a0f]/95 backdrop-blur z-10">
+            <div className="flex items-center justify-between max-w-[760px] mx-auto">
+              <button
+                onClick={() => setOpenReport(null)}
+                className="flex items-center gap-1.5 text-xs text-[#64748b] hover:text-[#e2e8f0]"
+              >
+                <ArrowLeft size={13} /> All research
+              </button>
+              <div className="flex items-center gap-3">
+                {r.skoolUrl && (
+                  <a
+                    href={r.skoolUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 text-xs text-green-400 hover:text-green-300"
+                  >
+                    Open on Skool <ExternalLink size={11} />
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <article className="max-w-[760px] mx-auto px-6 py-10">
+            <div className="flex items-center gap-2 mb-3">
+              <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                r.access === 'members' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-green-500/20 text-green-300'
+              }`}>
+                {r.access === 'members' ? 'Members' : 'Public'}
+              </span>
+              <span className="text-[11px] text-[#64748b]">{kindLabels[r.kind]}</span>
+            </div>
+            <h1 className="text-[34px] font-bold text-white leading-[1.15] tracking-tight">{r.title}</h1>
+            {r.subtitle && <p className="text-[18px] text-[#94a3b8] mt-2 leading-snug">{r.subtitle}</p>}
+            <div className="flex items-center gap-3 text-xs text-[#64748b] mt-4 pb-5 border-b border-[#1e1e2a]">
+              <span className="flex items-center gap-1"><User size={12} /> {r.authorName}</span>
+              <span className="flex items-center gap-1"><Clock size={12} /> {r.date} · {r.readTime}</span>
+            </div>
+
+            <div className="mt-6">
+              {r.blocks.map((b, i) => <DocBlock key={i} block={b} />)}
+            </div>
+
+            <div className="mt-10 pt-5 border-t border-[#1e1e2a] flex items-center gap-2 flex-wrap">
+              {r.tags.map(t => (
+                <span key={t} className="text-[10px] bg-[#1e1e2a] text-[#64748b] px-2 py-0.5 rounded">#{t}</span>
+              ))}
+            </div>
+          </article>
+        </div>
+        <RightSidebar />
+      </div>
+    )
+  }
+
+  // ─── List view ────────────────────────────────────────
   return (
     <div className="flex h-[calc(100vh-48px)]">
       <LeftSidebar />
@@ -83,7 +205,7 @@ export default function ResearchPage() {
         <div className="p-4 border-b border-[#1e1e2a]">
           <h1 className="text-lg font-semibold">Research</h1>
           <p className="text-sm text-[#64748b] mt-0.5">
-            Deep dives, market updates, and coach contributions from Skool &amp; Slack
+            Long-form market reports from the APU research desk. Free essays open to members.
           </p>
         </div>
 
@@ -98,7 +220,7 @@ export default function ResearchPage() {
             }`}
           >
             <BookOpen size={14} className="inline mr-1.5" />
-            Articles
+            Reports
           </button>
           <button
             onClick={() => setActiveTab('market-updates')}
@@ -129,96 +251,86 @@ export default function ResearchPage() {
 
         {activeTab === 'articles' && (
           <>
-            {/* Filter bar */}
-            <div className="flex items-center gap-2 px-4 py-2 border-b border-[#1e1e2a]">
-              <Filter size={14} className="text-[#64748b]" />
-              <button 
-                onClick={() => setSourceFilter('all')}
-                className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                  sourceFilter === 'all' ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-600/30' : 'bg-[#111118] text-[#64748b] border border-[#1e1e2a] hover:border-[#2a2a3a]'
-                }`}
-              >
-                All
-              </button>
-              <button 
-                onClick={() => setSourceFilter('skool')}
-                className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                  sourceFilter === 'skool' ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-600/30' : 'bg-[#111118] text-[#64748b] border border-[#1e1e2a] hover:border-[#2a2a3a]'
-                }`}
-              >
-                <BookOpen size={10} className="inline mr-1" />
-                Skool Classroom
-              </button>
-              <button 
-                onClick={() => setSourceFilter('member')}
-                className={`px-3 py-1 text-xs rounded-md transition-colors ${
-                  sourceFilter === 'member' ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-600/30' : 'bg-[#111118] text-[#64748b] border border-[#1e1e2a] hover:border-[#2a2a3a]'
-                }`}
-              >
-                Member
-              </button>
+            {/* Search + filters */}
+            <div className="px-4 py-3 border-b border-[#1e1e2a] space-y-2">
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#64748b]" />
+                <input
+                  type="text"
+                  placeholder="Search reports by keyword, ticker or theme…"
+                  value={search}
+                  onChange={e => setSearch(e.target.value)}
+                  className="w-full bg-[#111118] border border-[#1e1e2a] rounded-md pl-9 pr-3 py-2 text-sm text-[#e2e8f0] placeholder-[#64748b] focus:outline-none focus:border-indigo-500"
+                />
+                {search && (
+                  <button onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748b] hover:text-[#e2e8f0]">
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                {(['all', 'state-of-market', 'xrp'] as const).map(k => (
+                  <button
+                    key={k}
+                    onClick={() => setKindFilter(k)}
+                    className={`px-3 py-1 text-xs rounded-md transition-colors ${
+                      kindFilter === k
+                        ? 'bg-indigo-600/20 text-indigo-400 border border-indigo-600/30'
+                        : 'bg-[#111118] text-[#64748b] border border-[#1e1e2a] hover:border-[#2a2a3a]'
+                    }`}
+                  >
+                    {k === 'all' ? 'All' : kindLabels[k]}
+                  </button>
+                ))}
+                <span className="text-[10px] text-[#3a3a4a] ml-auto">{filtered.length} reports</span>
+              </div>
             </div>
 
-            <div className="p-4 grid gap-3">
-              {filtered.map(article => (
-                <div
-                  key={article.id}
-                  className="p-4 rounded-lg bg-[#111118] border border-[#1e1e2a] hover:border-[#2a2a3a] transition-colors cursor-pointer"
-                  onClick={() => setSelectedArticle(selectedArticle === article.id ? null : article.id)}
+            {/* Report list */}
+            <div className="max-w-[760px] mx-auto px-4 py-2">
+              {filtered.length === 0 && (
+                <div className="text-center py-12 text-sm text-[#64748b]">Nothing matches that search.</div>
+              )}
+              {filtered.map(r => (
+                <button
+                  key={r.id}
+                  onClick={() => setOpenReport(r)}
+                  className="w-full text-left py-5 border-b border-[#1e1e2a] group"
                 >
-                  <div className="flex items-start justify-between mb-2">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
-                          article.source === 'skool' 
-                            ? 'bg-green-500/20 text-green-500' 
-                            : 'bg-indigo-500/20 text-indigo-400'
-                        }`}>
-                          {article.source === 'skool' ? 'Skool' : 'Member'}
-                        </span>
-                        <span className="text-sm font-medium">{article.title}</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-xs text-[#64748b]">
-                        <span className="flex items-center gap-1">
-                          <User size={12} /> {article.author}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock size={12} /> {article.readTime} · {article.date}
-                        </span>
-                      </div>
-                    </div>
-                    <ExternalLink size={14} className="text-[#64748b] shrink-0" />
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                      r.access === 'members' ? 'bg-indigo-500/20 text-indigo-300' : 'bg-green-500/20 text-green-300'
+                    }`}>
+                      {r.access === 'members' ? 'Members' : 'Public'}
+                    </span>
+                    <span className="text-[11px] text-[#64748b]">{kindLabels[r.kind]}</span>
+                    <span className="text-[11px] text-[#4a4a5a] ml-auto">{r.date}</span>
                   </div>
-                  <p className="text-sm text-[#64748b] leading-relaxed">{article.summary}</p>
-                  {selectedArticle === article.id && (
-                    <div className="mt-3 pt-3 border-t border-[#1e1e2a]">
-                      <p className="text-sm text-[#c8d0da] leading-relaxed">{article.content}</p>
-                      <div className="flex items-center gap-2 mt-3">
-                        {article.tags.map(tag => (
-                          <span key={tag} className="text-[10px] bg-[#1e1e2a] text-[#64748b] px-2 py-0.5 rounded">
-                            #{tag}
-                          </span>
-                        ))}
-                      </div>
-                      <button className="mt-3 text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1">
-                        Open full article <ArrowRight size={12} />
-                      </button>
-                    </div>
+                  <h2 className="text-[19px] font-semibold text-[#e2e8f0] group-hover:text-white leading-snug transition-colors">
+                    {r.title}
+                  </h2>
+                  {r.subtitle && (
+                    <p className="text-[13px] text-[#64748b] mt-1 leading-snug">{r.subtitle}</p>
                   )}
-                </div>
+                  <div className="flex items-center gap-3 text-[11px] text-[#4a4a5a] mt-2">
+                    <span className="flex items-center gap-1"><User size={10} /> {r.authorName}</span>
+                    <span className="flex items-center gap-1"><Clock size={10} /> {r.readTime}</span>
+                    <span className="flex items-center gap-1 ml-auto text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                      Read <ExternalLink size={10} />
+                    </span>
+                  </div>
+                </button>
               ))}
             </div>
 
-            {/* Skool integration note */}
-            <div className="px-4 pb-4">
+            <div className="max-w-[760px] mx-auto px-4 pb-6">
               <div className="p-3 rounded-lg bg-gradient-to-r from-green-600/10 to-transparent border border-green-600/20">
                 <div className="flex items-center gap-2">
-                  <BookOpen size={16} className="text-green-500" />
-                  <span className="text-sm font-medium text-green-400">Skool Classroom</span>
+                  <Lock size={14} className="text-green-500" />
+                  <span className="text-sm font-medium text-green-400">Pulled from APU Skool</span>
                 </div>
                 <p className="text-xs text-[#64748b] mt-1">
-                  Research articles marked as <span className="text-green-500">Skool</span> are synced from Altcoin Pro Crypto University lessons.
-                  New articles appear here automatically as they&apos;re published on Skool.
+                  These reports are Joni&apos;s write-ups from Altcoin Pro Crypto University. Tap a report to read it here in full.
                 </p>
               </div>
             </div>
@@ -266,12 +378,10 @@ export default function ResearchPage() {
                       ))}
                     </div>
                   </div>
-                  <button className="text-[10px] text-indigo-400 hover:text-indigo-300">View source →</button>
                 </div>
               </div>
             ))}
 
-            {/* Integration status */}
             <div className="p-3 rounded-lg bg-gradient-to-r from-indigo-600/5 to-transparent border border-indigo-600/20">
               <div className="flex items-center gap-2">
                 <MessageCircle size={16} className="text-indigo-400" />
@@ -282,19 +392,9 @@ export default function ResearchPage() {
                 Connected channels: <span className="text-indigo-400">#positions</span>, <span className="text-indigo-400">#market-talk</span>.
               </p>
             </div>
-            
-            <div className="p-3 rounded-lg bg-gradient-to-r from-green-600/5 to-transparent border border-green-600/20">
-              <div className="flex items-center gap-2">
-                <BookOpen size={16} className="text-green-500" />
-                <span className="text-sm font-medium text-green-400">Skool Sync</span>
-              </div>
-              <p className="text-xs text-[#64748b] mt-1">
-                Skool posts from Altcoin Pro Crypto University are synced automatically.
-                New posts appear in both Articles and Market Updates.
-              </p>
-            </div>
           </div>
         )}
+
         {activeTab === 'resources' && (
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -313,7 +413,6 @@ export default function ResearchPage() {
               )}
             </div>
 
-            {/* Add resource form (coaches) */}
             {coach && showAddResource && (
               <div className="p-3 rounded-lg bg-[#111118] border border-[#1e1e2a] space-y-2">
                 <div className="flex items-center justify-between">

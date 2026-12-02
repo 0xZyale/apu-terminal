@@ -179,6 +179,52 @@ export interface SkoolPost {
   skoolUrl: string             // link to the actual Skool post
 }
 
+// ─── Research Reports (long-form, Word-style reader) ────
+
+export type ResearchKind = 'state-of-market' | 'xrp' | 'macro' | 'defi'
+
+export interface ResearchBlock {
+  type: 'heading' | 'subheading' | 'paragraph' | 'bullets' | 'quote' | 'image' | 'divider'
+  text?: string
+  items?: string[]
+  imageUrl?: string
+  caption?: string
+}
+
+export interface ResearchReport {
+  id: string
+  title: string
+  subtitle?: string
+  author: string            // coach handle
+  authorName: string        // display name, e.g. "Joni (curious J)"
+  kind: ResearchKind
+  date: string
+  timestamp: number
+  readTime: string
+  summary: string
+  tags: string[]
+  blocks: ResearchBlock[]
+  skoolUrl?: string
+  access?: 'members' | 'public'
+}
+
+// ─── Alpha items (APU takes + outside news) ─────────────
+
+export interface AlphaItem {
+  id: string
+  coach: string
+  source: 'apu' | 'outside'
+  channel: string           // e.g. "Market Research", "Crypto News"
+  text: string
+  ticker?: string
+  direction: 'bullish' | 'bearish' | 'neutral'
+  theme: string
+  timestamp: number
+  votes: number
+  replies: number
+  externalUrl?: string      // kept for data, never rendered as a link
+}
+
 export interface BugReport {
   id: string
   title: string

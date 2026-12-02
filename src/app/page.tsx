@@ -5,7 +5,7 @@ import RightSidebar from '@/components/RightSidebar'
 import TickerText from '@/components/TickerText'
 import GrabButton from '@/components/GrabButton'
 import SkoolPostsFeed from '@/components/SkoolPostsFeed'
-import SkoolViewer from '@/components/SkoolViewer'
+import SkoolViewer, { SkoolMinimizedBar } from '@/components/SkoolViewer'
 import { timelinePosts, coaches, positions, researchArticles, lessons, skoolCoachPosts, type TimelinePost } from '@/lib/data'
 import { formatTimeAgo, formatChange, getChangeColor, formatUSD } from '@/lib/utils'
 import {
@@ -285,7 +285,7 @@ export default function HomePage() {
                   <BookOpen size={14} className="text-green-500" /> Latest from Skool
                 </h2>
                 <span className="text-[10px] text-[#64748b]">
-                  {coachFilter ? `${coachFilter}'s posts` : 'Joni · solge · DeFi Mo · James'}
+                  {coachFilter ? `${coachFilter}'s posts` : 'Curious J · Solge · DeFi Mo · James'}
                 </span>
               </div>
               <SkoolPostsFeed
@@ -448,15 +448,21 @@ export default function HomePage() {
           </div>
         </div>
       </div>
-      {activeSkoolPost && (
+      {activeSkoolPost && !skoolMinimized && (
         <SkoolViewer
           post={activeSkoolPost}
-          minimized={skoolMinimized}
           onMinimize={() => setSkoolMinimized(true)}
           onClose={() => setActiveSkoolPost(null)}
         />
       )}
-      {!activeSkoolPost && <RightSidebar />}
+      {( !activeSkoolPost || skoolMinimized ) && <RightSidebar />}
+      {activeSkoolPost && skoolMinimized && (
+        <SkoolMinimizedBar
+          post={activeSkoolPost}
+          onRestore={() => setSkoolMinimized(false)}
+          onClose={() => setActiveSkoolPost(null)}
+        />
+      )}
     </div>
   )
 }
